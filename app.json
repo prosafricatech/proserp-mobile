@@ -25,6 +25,9 @@
       "expo-image",
       "expo-sharing",
       "expo-status-bar"
-    ]
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }

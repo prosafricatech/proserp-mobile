@@ -17,6 +17,14 @@ const fileIfPresent = (envPath, fallback) => {
 };
 
 module.exports = ({ config }) => {
+  // EAS release builds (preview / production) must reach the backend over HTTPS; the app checks
+  // this again at start (src/config/env.ts). Fails the build early instead of shipping it.
+  const profile = process.env.EAS_BUILD_PROFILE;
+  const apiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
+  if (profile && profile !== 'development' && !/^https:\/\//i.test(apiBaseUrl || '')) {
+    throw new Error(`EXPO_PUBLIC_API_BASE_URL must be an https:// URL for the ${profile} build.`);
+  }
+
   const androidFile = fileIfPresent(process.env.GOOGLE_SERVICES_JSON, './google-services.json');
   const iosFile = fileIfPresent(process.env.GOOGLE_SERVICES_PLIST, './GoogleService-Info.plist');
   const withFirebase = Boolean(androidFile || iosFile);
