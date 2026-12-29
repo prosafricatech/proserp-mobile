@@ -25,6 +25,13 @@ export const authApi = {
     return data;
   },
 
+  // Web: JumboAuthProvider → authServices.updateAuthTokenMetaData → /api/auth/update-authTokenMetadata
+  // → POST /update-authTokenMetadata. Web also sends the browser's location; mobile sends the
+  // push token only (user decision, 2026-12-29).
+  async updateAuthTokenMetadata(metadata: { fcm_token: string }) {
+    await api.post('/update-authTokenMetadata', metadata);
+  },
+
   // Web: EmailVerificationNotice -> /api/auth/verification-notification (needs the bearer token).
   async resendVerificationEmail(email: string) {
     const { data } = await api.post<{ message?: string }>('/email/verification-notification', {

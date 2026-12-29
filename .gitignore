@@ -47,3 +47,7 @@ yarn-error.*
 proserp-mobile.md
 react-native-learning-path.md
 learningnative.md
+
+# Firebase app configs (company Firebase project): keep local or in EAS file variables
+google-services.json
+GoogleService-Info.plist

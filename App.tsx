@@ -11,6 +11,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Portal } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/auth/AuthProvider';
+import PushNotifications from './src/components/notifications/PushNotifications';
 import OfflineSync from './src/components/offline/OfflineSync';
 import { startConnectivityTracking } from './src/lib/offline/connectivity';
 import { queryPersistOptions } from './src/lib/offline/queryPersistence';
@@ -47,6 +48,7 @@ const ThemedNavigation = () => {
       <Portal.Host>
         <RootNavigator />
         <OfflineSync />
+        <PushNotifications />
       </Portal.Host>
       <StatusBar style={isDark ? 'light' : 'dark'} />
     </NavigationContainer>
