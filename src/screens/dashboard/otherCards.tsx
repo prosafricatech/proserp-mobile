@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import React, { useMemo, useState } from 'react';
@@ -7,13 +8,15 @@ import { ActivityIndicator, Chip, Icon, Text } from 'react-native-paper';
 import { useAuth } from '../../auth/AuthProvider';
 import { MODULES } from '../../constants/modules';
 import { PERMISSIONS } from '../../constants/permissions';
-import { dictionary, format, language } from '../../i18n';
-import { menuLabel } from '../../i18n/menu';
+import { dictionary, format } from '../../i18n';
 import { dashboardApi } from '../../api/modules/dashboard/services';
+import { openMenuNode } from '../../navigation/menuRoutes';
 import { MENU, type MenuNode } from '../../navigation/moduleRegistry';
 import { fonts } from '../../theme/palette';
 import { useAppTheme } from '../../theme/ThemeProvider';
+import { useOpenEmployeeProfile } from '../humanResources/employees/useOpenEmployeeProfile';
 import { Legend, useOpenReport } from './accountsCards';
+import { isDashboardReport, QuickReportDialog, type DashboardReport } from './QuickReportDialogs';
 import { useDashboardSettings } from './DashboardContext';
 import { chartScale, readableDate, sparseLabels } from './format';
 import { Card, chartColors, InfoAlert, SelectMenu, SubHeading } from './ui';
@@ -28,7 +31,7 @@ const useHrDashboard = () =>
 
 export function OnLeaveToday() {
   const { palette } = useAppTheme();
-  const openReport = useOpenReport();
+  const openEmployeeProfile = useOpenEmployeeProfile();
   const rows = useHrDashboard().data?.employees_on_leave ?? [];
   return (
     <Card title={t.cards.employeesOnLeaveToday}>
@@ -37,9 +40,7 @@ export function OnLeaveToday() {
           <Pressable
             key={r.employee_id}
             style={[styles.mini, { borderColor: palette.divider }]}
-            onPress={() =>
-              openReport('employee', r.employee_name, `/humanResources/employees/${r.employee_id}`)
-            }
+            onPress={() => openEmployeeProfile(r.employee_id)}
           >
             <View style={styles.flex}>
               <Text style={{ color: palette.textPrimary, fontFamily: fonts.bold }}>
@@ -62,7 +63,7 @@ export function OnLeaveToday() {
 
 export function BirthdaysToday() {
   const { palette } = useAppTheme();
-  const openReport = useOpenReport();
+  const openEmployeeProfile = useOpenEmployeeProfile();
   const rows = useHrDashboard().data?.upcoming_birthdays ?? [];
   return (
     <Card title={t.cards.upcomingBirthdays}>
@@ -71,9 +72,7 @@ export function BirthdaysToday() {
           <Pressable
             key={r.employee_id}
             style={[styles.mini, { borderColor: palette.divider }]}
-            onPress={() =>
-              openReport('employee', r.employee_name, `/humanResources/employees/${r.employee_id}`)
-            }
+            onPress={() => openEmployeeProfile(r.employee_id)}
           >
             <View style={styles.flex}>
               <Text style={{ color: palette.textPrimary, fontFamily: fonts.bold }}>
@@ -302,10 +301,14 @@ const findByPath = (nodes: MenuNode[], path: string): MenuNode | undefined => {
 
 export function QuickLinks() {
   const { organizationHasSubscribed: sub, checkOrganizationPermission: can } = useAuth();
+  const navigation = useNavigation();
   const openReport = useOpenReport();
+  const [openDialog, setOpenDialog] = useState<DashboardReport | null>(null);
+  // Web links to the module page: open its ported screen, otherwise "Coming soon".
   const go = (path: string) => {
     const node = findByPath(MENU, path);
-    openReport(node?.id ?? path, node ? menuLabel(node.labelKey, language) : path, path);
+    if (node) openMenuNode(navigation, node);
+    else openReport(path, path, path);
   };
   const tiles: Tile[] = [
     {
@@ -462,8 +465,8 @@ export function QuickLinks() {
           [PERMISSIONS.STORES_REPORTS, PERMISSIONS.PURCHASES_REPORTS, PERMISSIONS.ACCOUNTS_REPORTS],
           true
         ),
-      onPress: () =>
-        openReport('productInsights', t.quickLinkLabels.productInsights, '/procurement/reports'),
+      // Web DashboardQuickLink: Product Insights opens over the dashboard.
+      onPress: () => setOpenDialog('productInsights'),
     },
     {
       id: 'products',
@@ -504,13 +507,21 @@ export function QuickLinks() {
       onPress: () => go('/asset-bookings'),
     },
   ];
-  return <TileGrid title={t.cards.quickLinks} tiles={tiles} />;
+  return (
+    <>
+      <TileGrid title={t.cards.quickLinks} tiles={tiles} />
+      {openDialog ? (
+        <QuickReportDialog report={openDialog} onClose={() => setOpenDialog(null)} />
+      ) : null}
+    </>
+  );
 }
 
 // live-repo dashboard/QuickReports.tsx
 export function QuickReports() {
   const { organizationHasSubscribed: sub, checkOrganizationPermission: can } = useAuth();
   const openReport = useOpenReport();
+  const [openDialog, setOpenDialog] = useState<DashboardReport | null>(null);
   const report = (
     id: keyof typeof t.quickReportLabels,
     icon: string,
@@ -524,7 +535,8 @@ export function QuickReports() {
       label,
       icon,
       show,
-      onPress: () => openReport(id, label, path),
+      // Ported reports open over the dashboard like web; the rest show "Coming soon".
+      onPress: () => (isDashboardReport(id) ? setOpenDialog(id) : openReport(id, label, path)),
     };
   };
   const fuel = sub(MODULES.FUEL_STATION);
@@ -611,7 +623,14 @@ export function QuickReports() {
       '/projectManagement/reports'
     ),
   ];
-  return <TileGrid title={t.cards.quickReports} tiles={tiles} />;
+  return (
+    <>
+      <TileGrid title={t.cards.quickReports} tiles={tiles} />
+      {openDialog ? (
+        <QuickReportDialog report={openDialog} onClose={() => setOpenDialog(null)} />
+      ) : null}
+    </>
+  );
 }
 
 const styles = StyleSheet.create({

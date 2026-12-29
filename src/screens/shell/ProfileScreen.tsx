@@ -11,6 +11,8 @@ import { profileApi } from '../../api/modules/profile/services';
 import UserAvatar from '../../components/common/UserAvatar';
 import { fonts } from '../../theme/palette';
 import { useAppTheme } from '../../theme/ThemeProvider';
+import { MODULES } from '../../constants/modules';
+import { isNotLinkedError, useMyHrProfile } from '../humanResources/myHr/useMyHrProfile';
 
 const t = dictionary.profile;
 
@@ -18,10 +20,18 @@ const t = dictionary.profile;
 // Opened from the drawer (with an organization) or from the root stack (without one).
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
-  const { authUser, authOrganization, refreshAuth } = useAuth();
+  const { authUser, authOrganization, refreshAuth, organizationHasSubscribed } = useAuth();
   const { palette } = useAppTheme();
   const [message, setMessage] = useState<string | null>(null);
   const user = authUser?.user;
+
+  // Web Profile.tsx shows the "My Hr" tab only when the organization has Human Resources and
+  // /me/employee does not answer 404 (user not linked to an employee).
+  const hasHrModule = !!authOrganization && organizationHasSubscribed(MODULES.HUMAN_RESOURCES);
+  const employee = useMyHrProfile(hasHrModule);
+  const hasEmployeeLink = hasHrModule && !isNotLinkedError(employee.error);
+  const hasAccountsModule =
+    !!authOrganization && organizationHasSubscribed(MODULES.ACCOUNTS_AND_FINANCE);
 
   const upload = useMutation({
     mutationFn: profileApi.updatePhoto,
@@ -115,6 +125,29 @@ export default function ProfileScreen() {
           />
         </View>
 
+        {hasEmployeeLink || hasAccountsModule ? (
+          <View style={[styles.links, { backgroundColor: palette.paper }]}>
+            {hasEmployeeLink ? (
+              <List.Item
+                title={dictionary.myHr.title}
+                accessibilityRole="button"
+                onPress={() => navigation.navigate('MyHr')}
+                left={(p) => <List.Icon {...p} icon="human-greeting-variant" />}
+                right={(p) => <List.Icon {...p} icon="chevron-right" />}
+              />
+            ) : null}
+            {hasAccountsModule ? (
+              <List.Item
+                title={dictionary.myHr.imprestAccounts}
+                accessibilityRole="button"
+                onPress={() => navigation.navigate('MyHrImprestAccounts')}
+                left={(p) => <List.Icon {...p} icon="wallet-outline" />}
+                right={(p) => <List.Icon {...p} icon="chevron-right" />}
+              />
+            ) : null}
+          </View>
+        ) : null}
+
         <Button
           mode="outlined"
           icon="lock-reset"
@@ -140,4 +173,5 @@ const styles = StyleSheet.create({
   photoActions: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 8 },
   divider: { marginVertical: 8 },
   button: { borderRadius: 10 },
+  links: { borderRadius: 16, overflow: 'hidden' },
 });

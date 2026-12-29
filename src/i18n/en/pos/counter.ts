@@ -1,0 +1,133 @@
+// Extra POS strings (counter) that web hardcodes in JSX or that mobile needs.
+// Web dictionary strings live in dictionary.pos; add only what is missing there.
+// Keep keys aligned with src/i18n/sw/pos/counter.ts.
+const counter = {
+  // Web shared/Information/UnauthorizedAccess and UnsubscribedAccess (SalesCounter and
+  // CounterProvider gates).
+  access: {
+    unauthorized: 'You do not have permission to access the requested page!',
+    unsubscribed: 'Your organization has not subscribed to {modules}',
+    goToDashboard: 'Go to Dashboard',
+    close: 'Close',
+  },
+  // CounterSelector.
+  selector: {
+    outlet: 'Outlet',
+    counter: 'Counter',
+    allOutlets: 'All Outlets',
+    allCounters: 'All',
+  },
+  // CounterSalesList and CounterSalesStatusSelector.
+  list: {
+    selectCounter: 'Please select a counter',
+    from: 'From',
+    to: 'To',
+    status: 'Status',
+  },
+  statuses: {
+    all: 'All',
+    pending: 'Pending',
+    ordered: 'Ordered',
+    partiallyFulfilled: 'Partially Fulfilled',
+    complete: 'Complete',
+    fulfilled: 'Fulfilled',
+    overFulfilled: 'Over Fulfilled',
+  },
+  // CounterSalesListItem.
+  listItem: {
+    booking: 'Booking {code} — {asset}',
+    showDetails: 'Show details of {saleNo}',
+  },
+  // CounterSalesListItemAction tooltips and dialogs.
+  actions: {
+    receipt: 'Receipt {saleNo}',
+    view: 'View {saleNo}',
+    attachments: '{saleNo} Attachments',
+    edit: 'Edit {saleNo}',
+    delete: 'Delete {saleNo}',
+    deleteTitle: 'Confirm Delete?',
+    deleteMessage: 'If you click yes, this Sale will be deleted',
+    deleted: 'Sale deleted successfully',
+  },
+  // SalesListItemTabs.
+  tabs: {
+    dispatches: 'Dispatches',
+    receipts: 'Receipts',
+    invoices: 'Invoices',
+    adjustments: 'Adjustments',
+    dispatchReport: 'Download Dispatch Report For {saleNo}',
+  },
+  // Sale document dialog (DocumentDialogContent) and SalePreviewOnscreen.
+  document: {
+    orderStatement: 'Order Statement',
+    a4: 'A4',
+    thermal: '80mm',
+    pdf: 'PDF',
+    close: 'Close',
+    salesOrder: 'SALES ORDER',
+    reference: 'Reference: {reference}',
+    saleDateTime: 'Sale Date & Time',
+    outlet: 'Outlet',
+    salesPerson: 'Sales Person',
+    servedBy: 'Served By',
+    client: 'CLIENT',
+    tin: 'TIN:',
+    vrn: 'VRN:',
+    phone: 'Phone:',
+    email: 'Email:',
+    serialNumber: 'Serial No:',
+    serialNo: 'S/N',
+    productService: 'Product/Service',
+    qty: 'Qty',
+    priceExcl: 'Price (Excl.)',
+    price: 'Price',
+    vat: 'VAT',
+    amountIncl: 'Amount (Incl.)',
+    amount: 'Amount',
+    subtotal: 'Subtotal',
+    vatPercentage: 'VAT ({percentage}%)',
+    grandTotal: 'Grand Total',
+    total: 'Total',
+    orderStatementTitle: 'ORDER STATEMENT',
+    noReceipts: 'No Receipts Found',
+    orderAmount: 'Order Amount',
+    date: 'Date',
+    receiptNo: 'Receipt No.',
+    receivedIn: 'Received In',
+    narration: 'Narration',
+    amountReceived: 'Amount Received',
+    balance: 'Balance',
+    notAvailable: 'N/A',
+  },
+  // Receipt dialog (Receipt, SaleReceipt, SaleReceiptOnScreen and ReceiptPreviewOnScreen).
+  receipt: {
+    title: 'Receipt {saleNo}',
+    onscreen: 'Onscreen',
+    receipt: 'Receipt',
+    customerTin: 'Customer TIN',
+    customerVrn: 'Customer VRN',
+    customerName: 'Customer Name',
+    tinDigits: 'Customer TIN must be exactly 9 digits',
+    postVfd: 'Post VFD',
+    close: 'Close',
+    downloadPdf: 'Download {fileName} PDF',
+    pdfFailed: 'Could not create the PDF',
+    receiptNo: 'Receipt No.',
+    date: 'Date',
+    time: 'Time',
+    reference: 'Reference',
+    email: 'Email',
+    phone: 'Phone',
+    subtotal: 'Subtotal',
+    vat: 'VAT',
+    vatPercentage: 'VAT ({percentage}%)',
+    total: 'Total',
+    totalVatIncl: 'Total (VAT Incl.)',
+    verificationCode: 'Receipt Verification Code',
+    qrCode: 'QR Code',
+    servedBy: 'Served by:',
+    poweredBy: 'Powered by: proserp.co.tz',
+  },
+};
+
+export default counter;

@@ -1,14 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { Checkbox, Divider, Snackbar, Text } from 'react-native-paper';
+import { Button, Checkbox, Divider, HelperText, Snackbar, Text } from 'react-native-paper';
 import * as yup from 'yup';
 import { getErrorMessage } from '../../api/client';
-import type { PickedFile } from '../../api/upload';
 import { useAuth } from '../../auth/AuthProvider';
 import { applyServerErrors } from '../../auth/serverErrors';
 import type { Organization } from '../../auth/types';
@@ -17,7 +16,7 @@ import GradientButton from '../../components/auth/GradientButton';
 import { EmptyState, ErrorState, Loading } from '../../components/common/ScreenState';
 import ColorField from '../../components/form/ColorField';
 import DateField from '../../components/form/DateField';
-import ImageField from '../../components/form/ImageField';
+import ImageField, { type PickedImage } from '../../components/form/ImageField';
 import SelectField, { type SelectOption } from '../../components/form/SelectField';
 import TextField from '../../components/form/TextField';
 import { COUNTRIES } from '../../constants/countries';
@@ -44,6 +43,16 @@ const optionalNumber = (test: (n: number) => boolean, message: string) =>
     .nullable()
     .default('')
     .test('n', message, (v) => !v || (Number.isFinite(Number(v)) && test(Number(v))));
+
+// Web: letterheadImageSchema — optional PNG/JPG up to 2MB, matching what the API accepts.
+// The size is checked only when the picker reports it; the API checks it again.
+const letterheadImage = () =>
+  yup
+    .mixed<PickedImage>()
+    .nullable()
+    .default(null)
+    .test('type', e.fileUploadType, (f) => !f || ['image/png', 'image/jpeg'].includes(f.type))
+    .test('size', e.fileUploadSize, (f) => !f?.size || f.size <= 2 * 1024 * 1024);
 
 // Same rules as live-repo src/components/organizations/form/OrganizationForm.tsx. Number fields
 // are kept as strings while typing (TextInput gives strings) and converted on submit.
@@ -101,8 +110,18 @@ const schema = yup.object({
   dark_color: yup.string().required(e.colorInvalid).matches(HEX, e.colorInvalid),
   contrast_text: yup.string().required(e.colorInvalid).matches(HEX, e.colorInvalid),
   tagline: yup.string().trim().max(50, e.taglineMax).nullable().default(''),
-  logo: yup.mixed<PickedFile>().nullable().default(null),
-  organization_symbol: yup.mixed<PickedFile>().nullable().default(null),
+  logo: yup.mixed<PickedImage>().nullable().default(null),
+  organization_symbol: yup.mixed<PickedImage>().nullable().default(null),
+  pdf_template: yup
+    .string()
+    .oneOf(['standard', 'letterhead'] as const)
+    .default('standard'),
+  header_image: letterheadImage(),
+  footer_image: letterheadImage(),
+  remove_header_image: yup.boolean().default(false),
+  remove_footer_image: yup.boolean().default(false),
+  hide_letterhead_contacts: yup.boolean().default(false),
+  hide_letterhead_tax_numbers: yup.boolean().default(false),
 });
 
 type Values = yup.InferType<typeof schema>;
@@ -112,7 +131,11 @@ type CheckRowName =
   | 'vat_registered'
   | 'defer_grn_billing'
   | 'defer_project_certificate_invoicing'
-  | 'generate_invoices_for_project_certificates';
+  | 'generate_invoices_for_project_certificates'
+  | 'remove_header_image'
+  | 'remove_footer_image'
+  | 'hide_letterhead_contacts'
+  | 'hide_letterhead_tax_numbers';
 
 function CheckRow({
   control,
@@ -156,6 +179,10 @@ const currencyOptions: SelectOption[] = Array.from(
 )
   .sort((a, b) => a.code.localeCompare(b.code))
   .map((c) => ({ value: c.code, label: `${c.code} — ${c.name}`, description: c.symbol }));
+const pdfTemplateOptions: SelectOption[] = [
+  { value: 'standard', label: t.standardTemplate },
+  { value: 'letterhead', label: t.letterheadTemplate },
+];
 
 const str = (v: unknown) => (v === null || v === undefined ? '' : String(v));
 
@@ -192,6 +219,13 @@ const toFormValues = (org: Organization | null, isDark: boolean): Values => {
     tagline: str(settings.tagline),
     logo: null,
     organization_symbol: null,
+    pdf_template: settings.pdf_template === 'letterhead' ? 'letterhead' : 'standard',
+    header_image: null,
+    footer_image: null,
+    remove_header_image: false,
+    remove_footer_image: false,
+    hide_letterhead_contacts: !!settings.hide_letterhead_contacts,
+    hide_letterhead_tax_numbers: !!settings.hide_letterhead_tax_numbers,
   };
 };
 
@@ -226,6 +260,14 @@ const toPayload = (v: Values, org: Organization | null): OrganizationValues => {
     tagline: orNull(v.tagline),
     logo: v.logo ?? null,
     organization_symbol: v.organization_symbol ?? null,
+    // Web sends these from its form defaults on create too.
+    pdf_template: v.pdf_template,
+    header_image: v.header_image ?? null,
+    footer_image: v.footer_image ?? null,
+    remove_header_image: !!v.remove_header_image,
+    remove_footer_image: !!v.remove_footer_image,
+    hide_letterhead_contacts: !!v.hide_letterhead_contacts,
+    hide_letterhead_tax_numbers: !!v.hide_letterhead_tax_numbers,
   };
 };
 
@@ -258,6 +300,9 @@ export default function OrganizationFormScreen({ navigation, route }: Props) {
       organization={organization}
       defaults={toFormValues(organization, isDark)}
       onDone={() => (navigation.canGoBack() ? navigation.goBack() : undefined)}
+      // Web: after a create, open the new organization's profile.
+      onCreated={(id) => navigation.replace('OrganizationProfile', { organizationId: id })}
+      onViewProfile={(id) => navigation.navigate('OrganizationProfile', { organizationId: id })}
     />
   );
 }
@@ -266,12 +311,22 @@ function OrganizationForm({
   organization,
   defaults,
   onDone,
+  onCreated,
+  onViewProfile,
 }: {
   organization: Organization | null;
   defaults: Values;
   onDone: () => void;
+  onCreated: (organizationId: string) => void;
+  onViewProfile: (organizationId: string) => void;
 }) {
-  const { adoptOrganization, loadOrganization, refreshAuth, organizationHasSubscribed } = useAuth();
+  const {
+    authOrganization,
+    adoptOrganization,
+    loadOrganization,
+    refreshAuth,
+    organizationHasSubscribed,
+  } = useAuth();
   const { palette } = useAppTheme();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
@@ -283,6 +338,21 @@ function OrganizationForm({
     formState: { errors },
   } = useForm<Values>({ resolver: yupResolver(schema), defaultValues: defaults });
   const vatRegistered = useWatch({ control, name: 'vat_registered' });
+  const pdfTemplate = useWatch({ control, name: 'pdf_template' });
+
+  // Web opens /organizations/profile/{newId} after a create. The profile only opens for the
+  // loaded organization, and the navigator registers it once an organization is loaded, so
+  // the move waits until the new organization is the loaded one.
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const openedProfile = useRef(false);
+  const loadedId = authOrganization?.organization?.id;
+  useEffect(() => {
+    if (openedProfile.current) return;
+    if (createdId && loadedId !== undefined && String(loadedId) === createdId) {
+      openedProfile.current = true;
+      onCreated(createdId);
+    }
+  }, [createdId, loadedId, onCreated]);
 
   // Web shows these only when the *currently loaded* organization has the module.
   const hasProcurement = organizationHasSubscribed(MODULES.PROCUREMENT_AND_SUPPLY);
@@ -319,7 +389,8 @@ function OrganizationForm({
       } else if (created?.organization?.id) {
         await loadOrganization(created.organization.id);
       }
-      onDone();
+      if (created?.organization?.id) setCreatedId(String(created.organization.id));
+      else onDone();
     },
     onError: (error) => applyServerErrors(error, setError, FIELDS),
   });
@@ -338,6 +409,19 @@ function OrganizationForm({
         bottomOffset={24}
       >
         <Section title={t.basicInfo} />
+        {/* Web: in edit mode, a link to the organization's profile.
+            Deviation: shown only while an organization is loaded, since the profile screen
+            exists only then (it sends anyone else to the dashboard, as web does). */}
+        {organization && authOrganization ? (
+          <Button
+            mode="text"
+            icon="information"
+            style={styles.profileLink}
+            onPress={() => onViewProfile(String(organization.id))}
+          >
+            {dictionary.organizationProfile.header.form.viewProfile}
+          </Button>
+        ) : null}
         <TextField
           control={control}
           name="name"
@@ -508,6 +592,60 @@ function OrganizationForm({
           placeholder={t.taglinePlaceholder}
         />
 
+        {/* Web: PDF letterhead settings, edit mode only. */}
+        {organization ? (
+          <>
+            <SelectField
+              control={control}
+              name="pdf_template"
+              label={t.pdfTemplate}
+              icon="file-document-outline"
+              options={pdfTemplateOptions}
+            />
+            <HelperText type="info" style={styles.selectHelper}>
+              {t.pdfTemplateHelper}
+            </HelperText>
+            {pdfTemplate === 'letterhead'
+              ? (['header', 'footer'] as const).map((position) => {
+                  const currentImage = organization.settings?.[`${position}_image_path`];
+                  return (
+                    <View key={position}>
+                      <ImageField
+                        control={control}
+                        name={`${position}_image`}
+                        label={position === 'header' ? t.headerImage : t.footerImage}
+                        helper={t.letterheadImageHelper}
+                        existingUrl={typeof currentImage === 'string' ? currentImage : null}
+                        wide
+                      />
+                      {currentImage ? (
+                        <CheckRow
+                          control={control}
+                          name={`remove_${position}_image`}
+                          label={t.remove}
+                        />
+                      ) : null}
+                    </View>
+                  );
+                })
+              : null}
+            {pdfTemplate === 'letterhead' ? (
+              <>
+                <CheckRow
+                  control={control}
+                  name="hide_letterhead_contacts"
+                  label={t.hideContacts}
+                />
+                <CheckRow
+                  control={control}
+                  name="hide_letterhead_tax_numbers"
+                  label={t.hideTaxNumbers}
+                />
+              </>
+            ) : null}
+          </>
+        ) : null}
+
         <FormMessage
           message={mutation.isError && !serverFieldError ? getErrorMessage(mutation.error) : null}
           type="error"
@@ -538,4 +676,6 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: fonts.bold, fontSize: 16 },
   checkRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 },
   checkLabel: { flex: 1, paddingTop: 8, lineHeight: 20 },
+  profileLink: { alignSelf: 'flex-end' },
+  selectHelper: { marginTop: -8, marginBottom: 4 },
 });

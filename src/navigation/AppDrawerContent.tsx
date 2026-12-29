@@ -4,13 +4,16 @@ import {
 } from '@react-navigation/drawer';
 import React, { useMemo, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { Divider, IconButton, List, Searchbar, Text } from 'react-native-paper';
+import { Badge, Divider, IconButton, List, Searchbar, Text } from 'react-native-paper';
 import { dictionary, language } from '../i18n';
 import { menuLabel } from '../i18n/menu';
+import type { PendingApprovalCounts } from '../api/modules/processApproval/pendingApprovals/services';
+import { usePendingApprovalCounts } from '../screens/processApproval/pendingApprovals/usePendingApprovalCounts';
 import { fonts } from '../theme/palette';
 import { useAppTheme } from '../theme/ThemeProvider';
 import type { MenuNode } from './moduleRegistry';
 import { MENU_ICONS } from './menuIcons';
+import { openMenuNode } from './menuRoutes';
 import { useMenu } from './useMenu';
 
 const t = dictionary.userMenu;
@@ -39,12 +42,42 @@ const filterMenu = (nodes: MenuNode[], term: string): MenuNode[] => {
   });
 };
 
+// Process Approval menu item (by the end of its path) -> key in the pending-approvals counts.
+const PENDING_APPROVAL_PATHS: Record<string, keyof PendingApprovalCounts> = {
+  '/requisitions': 'requisitions',
+  '/retirements': 'retirements',
+  '/humanResources/leave-requests': 'leave_requests',
+  '/humanResources/loan-requests': 'loan_requests',
+  '/humanResources/payroll-approvals': 'payroll_runs',
+};
+
+// live-repo Sidebar.js withPendingBadges(): a leaf gets the count awaiting the user's approval;
+// a group shows the sum of its children so a collapsed section still signals work.
+const pendingBadge = (node: MenuNode, counts: PendingApprovalCounts): number => {
+  if (node.children?.length) {
+    return node.children.reduce((sum, child) => sum + pendingBadge(child, counts), 0);
+  }
+  const suffix = Object.keys(PENDING_APPROVAL_PATHS).find((key) => node.path?.endsWith(key));
+  return suffix ? counts[PENDING_APPROVAL_PATHS[suffix]] || 0 : 0;
+};
+
+// Same as live-repo NavBadge: nothing for zero, 99+ above 99.
+function NavBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <Badge size={18} style={styles.navBadge}>
+      {count > 99 ? '99+' : count}
+    </Badge>
+  );
+}
+
 // Mobile drawer = live-repo's sidebar: logo + close button, "Search Menu", then the gated menu.
 // User, organization, profile and logout live in the header avatar menu (UserMenu), as on web.
 export default function AppDrawerContent(props: DrawerContentComponentProps) {
   const { navigation, state } = props;
   const { palette, isDark } = useAppTheme();
   const menu = useMenu();
+  const { counts: pendingCounts } = usePendingApprovalCounts();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [search, setSearch] = useState('');
   const searching = search.trim().length > 0;
@@ -65,26 +98,13 @@ export default function AppDrawerContent(props: DrawerContentComponentProps) {
     [menu, search]
   );
 
-  const open = (node: MenuNode) => {
-    if (node.screen === 'Dashboard') navigation.navigate('Dashboard');
-    else if (node.screen === 'Organizations') navigation.getParent()?.navigate('Organizations');
-    else if (node.id === 'currencies') navigation.navigate('Currencies');
-    else if (node.id === 'measurementUnits') navigation.navigate('MeasurementUnits');
-    else if (node.id === 'banks') navigation.navigate('Banks');
-    else if (node.id === 'stakeholdersList') navigation.navigate('Stakeholders');
-    else if (node.id === 'stakeholderGroups') navigation.navigate('StakeholderGroups');
-    else if (node.id === 'costCenters') navigation.navigate('CostCenters');
-    else
-      navigation.navigate('ComingSoon', {
-        id: node.id,
-        title: menuLabel(node.labelKey, language),
-        path: node.path,
-      });
-  };
+  const open = (node: MenuNode) => openMenuNode(navigation, node);
 
   const renderNode = (node: MenuNode, depth: number): React.ReactNode => {
     const title = menuLabel(node.labelKey, language);
+    const badge = pendingBadge(node, pendingCounts);
     if (node.children) {
+      const isOpen = searching || !!expanded[node.id];
       return (
         <List.Accordion
           key={node.id}
@@ -92,7 +112,14 @@ export default function AppDrawerContent(props: DrawerContentComponentProps) {
           titleStyle={styles.itemTitle}
           left={(p) => (node.icon ? <List.Icon {...p} icon={MENU_ICONS[node.icon]} /> : null)}
           // While searching every matching group is open, like web's isSearchActive.
-          expanded={searching || !!expanded[node.id]}
+          expanded={isOpen}
+          // Like web JumboNavCollapsible: the sum shows only while the group is closed.
+          right={(p) => (
+            <View style={styles.accordionRight}>
+              {!isOpen ? <NavBadge count={badge} /> : null}
+              <List.Icon {...p} icon={isOpen ? 'chevron-up' : 'chevron-down'} />
+            </View>
+          )}
           onPress={() => setExpanded((e) => ({ ...e, [node.id]: !e[node.id] }))}
           style={{ paddingLeft: depth * 12, backgroundColor: 'transparent' }}
           // Paper wraps the accordion in a View painted with theme.colors.background;
@@ -120,6 +147,7 @@ export default function AppDrawerContent(props: DrawerContentComponentProps) {
             color={active ? palette.primary : p.color}
           />
         )}
+        right={() => <NavBadge count={badge} />}
         style={[{ paddingLeft: depth * 12 + 8 }, active && { backgroundColor: palette.background }]}
       />
     );
@@ -183,5 +211,7 @@ const styles = StyleSheet.create({
   searchInput: { fontFamily: fonts.regular, minHeight: 0 },
   scroll: { paddingTop: 0 },
   itemTitle: { fontFamily: fonts.regular, fontSize: 14 },
+  navBadge: { alignSelf: 'center' },
+  accordionRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   noMatch: { paddingHorizontal: 24, paddingVertical: 16, fontSize: 14 },
 });

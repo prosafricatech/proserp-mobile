@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useAuth } from '../../auth/AuthProvider';
+import AnnouncementBanner from '../../components/common/AnnouncementBanner';
 import { MODULES } from '../../constants/modules';
 import { PERMISSIONS } from '../../constants/permissions';
 import { dictionary } from '../../i18n';
@@ -54,6 +55,14 @@ function Dashboard() {
       style={{ backgroundColor: palette.background }}
       contentContainerStyle={styles.content}
     >
+      <AnnouncementBanner
+        id="merry-christmas-2026"
+        startDate="2026-12-24"
+        endDate="2026-12-26"
+        icon="🎄"
+        title={t.announcements.christmas2026.title}
+        message={t.announcements.christmas2026.message}
+      />
       {!hasSubs ? <Alert color="#F39711">{t.noSubscriptions}</Alert> : null}
       {alerting.length > 0 && can(PERMISSIONS.SUBSCRIPTIONS_MANAGE)
         ? alerting.map((s, i) => (

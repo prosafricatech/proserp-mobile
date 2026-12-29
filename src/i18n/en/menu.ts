@@ -1,6 +1,7 @@
 export const menu = {
   accessControlReports: 'Access Control Reports',
   accountsFinance: 'Accounts & Finance',
+  activities: 'Activities',
   allowanceTypes: 'Allowance Types',
   approvalChains: 'Approval Chains',
   approvals: 'Approvals',
@@ -15,7 +16,7 @@ export const menu = {
   bankReconciliation: 'Bank Reconciliation',
   banks: 'Banks',
   batches: 'Batches',
-  bioProduction: 'Bio Production',
+  bioProduction: 'Bio Farming',
   boms: 'BOMs',
   bookings: 'Bookings',
   budgets: 'Budgets',
@@ -100,6 +101,7 @@ export const menu = {
   supplierBills: 'Supplier Bills',
   tools: 'Tools',
   transactions: 'Transactions',
+  unitGroups: 'Unit Groups',
   userLedgers: 'User Ledgers',
   weightSamples: 'Weight Samples',
 } as const;

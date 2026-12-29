@@ -30,8 +30,13 @@ export async function shareExcel(buffer: ArrayBuffer, filename: string) {
 }
 
 // PDFs are rendered from HTML by the OS (expo-print), replacing web's @react-pdf/renderer.
-export async function sharePdf(html: string, filename: string) {
-  const { uri } = await Print.printToFileAsync({ html });
+// size: page size in points (e.g. the 80mm thermal payslip); A4 when omitted.
+export async function sharePdf(
+  html: string,
+  filename: string,
+  size?: { width: number; height: number }
+) {
+  const { uri } = await Print.printToFileAsync({ html, ...size });
   await shareFileAs(uri, filename, 'application/pdf', 'com.adobe.pdf');
 }
 

@@ -54,7 +54,8 @@ export default function StakeholderGroupMembers({ group, canEdit, onClose }: Pro
   const searchQuery = useQuery({
     queryKey: ['masters', organizationId, 'stakeholder-search', debouncedKeyword],
     queryFn: () =>
-      stakeholdersApi.list({ page: 1, limit: 10, type: 'all', keyword: debouncedKeyword }),
+      // Web passes type: 'all' here too, but its BFF drops it before calling the backend.
+      stakeholdersApi.list({ page: 1, limit: 10, keyword: debouncedKeyword }),
     enabled: !!group && debouncedKeyword.length >= 2,
   });
 

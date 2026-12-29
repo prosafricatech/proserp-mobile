@@ -43,13 +43,23 @@ export default function CostCenterForm({ visible, costCenter, onDismiss }: Props
       user_ids: costCenter?.users?.map((user) => String(user.id)) ?? [],
     },
   });
+  // The backend returns every user of the organization (web's BFF never forwards a keyword),
+  // and web's selector filters them on the device; so does this search.
   const loadUsers = async (keyword: string) => {
     if (!organizationId) return [];
-    const users = await costCentersApi.organizationUsers(organizationId, keyword);
-    return users.map((user) => ({
-      value: String(user.id),
-      label: user.email ? `${user.name} — ${user.email}` : user.name,
-    }));
+    const users = await costCentersApi.organizationUsers(organizationId);
+    const term = keyword.trim().toLowerCase();
+    return users
+      .filter(
+        (user) =>
+          !term ||
+          user.name?.toLowerCase().includes(term) ||
+          user.email?.toLowerCase().includes(term)
+      )
+      .map((user) => ({
+        value: String(user.id),
+        label: user.email ? `${user.name} — ${user.email}` : user.name,
+      }));
   };
   const mutation = useMutation({
     mutationFn: (values: Values) => {

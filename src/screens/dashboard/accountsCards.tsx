@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
@@ -29,6 +29,9 @@ import { useAuth } from '../../auth/AuthProvider';
 import { PERMISSIONS } from '../../constants/permissions';
 import { dictionary, format } from '../../i18n';
 import { dashboardApi, type DueInvoice, type Interval } from '../../api/modules/dashboard/services';
+import type { DrawerParamList } from '../../navigation/AppDrawer';
+import BalanceSheet from '../accounts/reports/balanceSheet/BalanceSheet';
+import IncomeStatement from '../accounts/reports/incomeStatement/IncomeStatement';
 import { fonts } from '../../theme/palette';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useDashboardSettings } from './DashboardContext';
@@ -46,7 +49,8 @@ import { Card, chartColors, InfoAlert, IntervalSelect } from './ui';
 
 const t = dictionary.dashboard;
 
-// Opens a report placeholder (web opens the full report in a dialog).
+// Opens a report placeholder for the reports not ported yet (web opens the full report in a
+// dialog). The Income Statement, Balance Sheet and A/P & A/R Aging links below open the real ones.
 export const useOpenReport = () => {
   const navigation = useNavigation<any>();
   return (id: string, title: string, path: string) =>
@@ -179,7 +183,7 @@ export function Legend({
 export function ProfitAndLossTrendCard() {
   const { chartFilters } = useDashboardSettings();
   const { palette } = useAppTheme();
-  const openReport = useOpenReport();
+  const [openDialog, setOpenDialog] = useState(false);
   const [aggregateBy, setAggregateBy] = useState<Interval>('day');
   const { from, to, cost_center_ids } = chartFilters;
 
@@ -219,13 +223,22 @@ export function ProfitAndLossTrendCard() {
             size={30}
             iconColor={palette.primary}
             accessibilityLabel={t.tooltips.incomeStatement}
-            onPress={() =>
-              openReport('incomeStatement', t.cards.incomeStatement, '/accounts/reports')
-            }
+            onPress={() => setOpenDialog(true)}
           />
         </View>
       }
     >
+      {/* Web: the Income Statement over the dashboard, on the chart's period and cost centers.
+          It renders in a portal, so the dashboard filters go in as props. */}
+      {openDialog ? (
+        <IncomeStatement
+          onClose={() => setOpenDialog(false)}
+          from={from}
+          to={to}
+          cost_center_ids={cost_center_ids}
+          aggregate_by={null}
+        />
+      ) : null}
       <FinancialSummaryStrip kind="incomeStatement" />
       {query.isLoading ? (
         <ActivityIndicator style={{ height: 196 }} />
@@ -247,7 +260,7 @@ export function ProfitAndLossTrendCard() {
 export function BalanceSheetTrend() {
   const { chartFilters } = useDashboardSettings();
   const { palette } = useAppTheme();
-  const openReport = useOpenReport();
+  const [openDialog, setOpenDialog] = useState(false);
   const [aggregateBy, setAggregateBy] = useState<Interval>('day');
   const { from, to, cost_center_ids } = chartFilters;
 
@@ -281,11 +294,13 @@ export function BalanceSheetTrend() {
             size={30}
             iconColor={palette.primary}
             accessibilityLabel={t.tooltips.openBalanceSheetReport}
-            onPress={() => openReport('balanceSheet', t.cards.balanceSheet, '/accounts/reports')}
+            onPress={() => setOpenDialog(true)}
           />
         </View>
       }
     >
+      {/* Web: the Balance Sheet over the dashboard, as at the chart's end date. */}
+      {openDialog ? <BalanceSheet onClose={() => setOpenDialog(false)} as_at={to} /> : null}
       <FinancialSummaryStrip kind="balanceSheet" />
       {query.isLoading ? (
         <ActivityIndicator style={{ height: 196 }} />
@@ -576,7 +591,7 @@ export function DueInvoicesCard() {
   const { chartFilters } = useDashboardSettings();
   const { palette } = useAppTheme();
   const { checkOrganizationPermission } = useAuth();
-  const openReport = useOpenReport();
+  const navigation = useNavigation<NavigationProp<DrawerParamList>>();
   const queryClient = useQueryClient();
   const [confirm, setConfirm] = useState<{
     invoice: DueInvoice;
@@ -661,9 +676,8 @@ export function DueInvoicesCard() {
       ))}
       {total > rows.length ? (
         <Button
-          onPress={() =>
-            openReport('apArAging', 'A/P & A/R Aging', '/accounts/reports?report=ap-ar-aging')
-          }
+          // Web: router.push('/accounts/reports?report=ap-ar-aging').
+          onPress={() => navigation.navigate('AccountsReports', { report: 'ap-ar-aging' })}
         >
           {format(t.viewAllAging, { n: total })}
         </Button>

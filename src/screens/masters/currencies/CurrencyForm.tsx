@@ -12,6 +12,7 @@ import AsyncAutocompleteField from '../../../components/form/AsyncAutocompleteFi
 import TextField from '../../../components/form/TextField';
 import { dictionary } from '../../../i18n';
 import { useAppTheme } from '../../../theme/ThemeProvider';
+import { currencyKeys } from './currencyQueries';
 
 type Values = { currency_code: string; exchange_rate: string };
 type Props = { visible: boolean; onDismiss: () => void };
@@ -58,7 +59,8 @@ export default function CurrencyForm({ visible, onDismiss }: Props) {
         exchange_rate: Number(values.exchange_rate),
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['masters', organizationId, 'currencies'] });
+      // The master list and every module's currency options (currencyKeys.options).
+      void queryClient.invalidateQueries({ queryKey: currencyKeys.all(organizationId) });
       setNotice(common.created);
       onDismiss();
     },

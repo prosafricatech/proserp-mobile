@@ -1,0 +1,100 @@
+import type en from '../../en/procurement/stores';
+
+// Swahili for src/i18n/en/procurement/stores.ts. Keys must match the English file.
+const stores: typeof en = {
+  access: {
+    unsubscribed: 'Shirika lako halijajisajili kwenye {modules}',
+    unauthorized: 'Huna ruhusa ya kufikia ukurasa ulioombwa!',
+    goToDashboard: 'Nenda kwenye Dashibodi',
+  },
+  form: {
+    parentStore: 'Stoo',
+    clearSelection: 'Futa chaguo',
+  },
+  profile: {
+    tabs: {
+      stock: 'Hisa',
+      grns: 'GRN',
+      transfers: 'Uhamisho',
+      consumptions: 'Matumizi',
+      adjustments: 'Marekebisho',
+      reports: 'Ripoti',
+    },
+    expandAll: 'Panua zote',
+    collapseAll: 'Kunja zote',
+    expandStore: 'Panua {name}',
+    collapseStore: 'Kunja {name}',
+    deleteSubStoreTitle: 'Thibitisha kufuta {name}?',
+    deleteSubStoreContent: 'Ukikubali, stoo hii itafutwa ikiwa haihusiani na muamala wowote',
+  },
+  stock: {
+    movement: 'Mwenendo',
+    convertToAsset: 'Badilisha kuwa Mali',
+  },
+  lowStock: {
+    title: 'Viwango vya Chini vya Hisa',
+    costCenter: 'Kituo cha Gharama',
+    delete: 'Futa',
+    deleteTitle: 'Thibitisha Tahadhari ya Hisa Pungufu',
+    deleteContent: 'Je, una uhakika unataka kufuta tahadhari hii ya hisa pungufu?',
+  },
+  reports: {
+    excel: 'Excel',
+    pdf: 'PDF',
+    store: 'Stoo',
+    product: 'Bidhaa',
+    productRequired: 'Bidhaa inahitajika',
+    exportFailed: 'Imeshindikana kuhamisha ripoti',
+  },
+  itemMovement: {
+    title: 'Mwenendo wa {name}',
+    onScreenTitle: 'MWENENDO WA {name}',
+    currency: 'Sarafu: {code}',
+    date: 'TAREHE',
+    reference: 'KUMBUKUMBU',
+    details: 'MAELEZO',
+    inward: 'KUINGIA',
+    outward: 'KUTOKA',
+    balance: 'SALIO',
+    qnty: 'KIASI',
+    rate: 'KIWANGO',
+    amount: 'KIASI CHA FEDHA',
+    avgCost: 'Gharama ya Wastani',
+    qntyIn: 'Kiasi Ndani',
+    qntyOut: 'Kiasi Nje',
+    balanceShort: 'Salio',
+    total: 'JUMLA',
+  },
+  stockReport: {
+    asAt: 'Hadi tarehe (MM/DD/YYYY HH:MM)',
+    includeZeroStock: 'Jumuisha hisa sifuri',
+    sortBy: 'Panga Kwa',
+    sortDirection: 'Mwelekeo wa Kupanga',
+    sortFields: {
+      item_name: 'Jina la Kipengee',
+      brand: 'Chapa',
+      model: 'Modeli',
+      specifications: 'Vipimo vya Kiufundi',
+      sku: 'SKU',
+    },
+    directions: {
+      asc: 'Kupanda',
+      desc: 'Kushuka',
+    },
+    detailsHeading: 'Hakiki PDF au pakua Excel ili kuona maelezo zaidi',
+    detailsBody:
+      'Mwonekano wa kina unapatikana katika muundo wa PDF na Excel pekee. Tafadhali bofya kichupo cha PDF au kitufe cha Excel hapo juu ili kupakua ripoti kamili.',
+    onScreenTitle: 'RIPOTI YA HISA',
+    totalStockValue: 'Jumla ya Thamani ya Hisa',
+    stockItems: 'VIPENGEE VYA HISA',
+    sn: 'Na.',
+    productName: 'Jina la Bidhaa',
+    unit: 'Kipimo',
+    balance: 'Salio',
+    unitCost: 'Gharama kwa Kipimo',
+    amount: 'Kiasi cha Fedha',
+    noData: 'Hakuna data ya hisa iliyopatikana',
+  },
+};
+
+export default stores;

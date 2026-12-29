@@ -5,14 +5,17 @@ import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 import { useAuth } from '../auth/AuthProvider';
 import HeaderActions from '../components/common/HeaderActions';
-import { dictionary } from '../i18n';
+import { dictionary, language } from '../i18n';
+import { menuLabel } from '../i18n/menu';
 import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import ResetPasswordScreen from '../screens/auth/ResetPasswordScreen';
 import SignupScreen from '../screens/auth/SignupScreen';
 import VerifyEmailScreen from '../screens/auth/VerifyEmailScreen';
+import { Invitations } from '../screens/invitations/Invitations';
 import OrganizationFormScreen from '../screens/organizations/OrganizationFormScreen';
 import OrganizationsScreen from '../screens/organizations/OrganizationsScreen';
+import { OrganizationProfile } from '../screens/organizations/profile/OrganizationProfile';
 import ChangePasswordScreen from '../screens/shell/ChangePasswordScreen';
 import ComingSoonScreen from '../screens/shell/ComingSoonScreen';
 import ProfileScreen from '../screens/shell/ProfileScreen';
@@ -25,11 +28,17 @@ export type RootStackParamList = {
   ResetPassword: { email?: string } | undefined;
   VerifyEmail: undefined;
   App: NavigatorScreenParams<DrawerParamList> | undefined; // the drawer (nested navigator)
-  Organizations: undefined;
+  // notice: a message to show on arrival (e.g. after leaving an organization).
+  Organizations: { notice?: string } | undefined;
   OrganizationForm: { organizationId?: string } | undefined;
   ComingSoon: { id: string; title: string; path?: string };
   ChangePassword: undefined;
   ProfileStandalone: undefined;
+  // Web /invitations: the signed-in user's invitations; both stacks register it.
+  Invitations: undefined;
+  // Web /organizations/profile/[id]. Only the loaded organization has a profile (web sends
+  // everyone else to the dashboard), so only the stack with an organization registers it.
+  OrganizationProfile: { organizationId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -62,12 +71,12 @@ export default function RootNavigator() {
     return (
       <View style={styles.center}>
         <Text variant="titleMedium" style={styles.gap}>
-          Could not reach ProsERP
+          {dictionary.offline.boot.title}
         </Text>
         <Button mode="contained" onPress={retryBoot} style={styles.gap}>
-          Try again
+          {dictionary.offline.boot.retry}
         </Button>
-        <Button onPress={signOut}>Sign out</Button>
+        <Button onPress={signOut}>{dictionary.offline.boot.signOut}</Button>
       </View>
     );
   }
@@ -119,6 +128,11 @@ export default function RootNavigator() {
             component={ChangePasswordScreen}
             options={{ title: dictionary.profile.changePassword }}
           />
+          <Stack.Screen
+            name="Invitations"
+            component={Invitations}
+            options={{ title: menuLabel('invitations', language) }}
+          />
         </>
       ) : (
         <>
@@ -143,6 +157,17 @@ export default function RootNavigator() {
             name="ChangePassword"
             component={ChangePasswordScreen}
             options={{ title: dictionary.profile.changePassword }}
+          />
+          <Stack.Screen
+            name="Invitations"
+            component={Invitations}
+            options={{ title: menuLabel('invitations', language) }}
+          />
+          {/* The title becomes the organization's name once it loads (web's document title). */}
+          <Stack.Screen
+            name="OrganizationProfile"
+            component={OrganizationProfile}
+            options={{ title: dictionary.organizationsList.profile }}
           />
         </>
       )}

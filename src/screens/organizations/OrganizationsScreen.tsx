@@ -42,7 +42,7 @@ const sameId = (a?: string | number | null, b?: string | number | null) =>
 // Port of live-repo
 // src/components/organizations/list/{OrganizationsList,OrganizationListItem,AutoLoadButton}.tsx.
 // Same content and actions; web's page buttons become infinite scroll.
-export default function OrganizationsScreen({ navigation }: Props) {
+export default function OrganizationsScreen({ navigation, route }: Props) {
   const { authOrganization, loadOrganization, checkPermission, checkOrganizationPermission } =
     useAuth();
   const { palette } = useAppTheme();
@@ -50,6 +50,21 @@ export default function OrganizationsScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState<OrganizationListItem | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+
+  // A notice passed by the screen that sent the user here (web shows its snackbar on the way).
+  const routeNotice = route.params?.notice;
+  const [seenNotice, setSeenNotice] = useState<string | undefined>(undefined);
+  if (routeNotice && routeNotice !== seenNotice) {
+    setSeenNotice(routeNotice);
+    setMessage(routeNotice);
+  }
+  const dismissMessage = () => {
+    setMessage(null);
+    if (routeNotice) {
+      setSeenNotice(undefined);
+      navigation.setParams({ notice: undefined });
+    }
+  };
 
   const canCreate = checkPermission(PROS_CONTROL_PERMISSIONS.ORGANIZATIONS_MANAGE);
   const activeId = authOrganization?.organization?.id;
@@ -142,13 +157,7 @@ export default function OrganizationsScreen({ navigation }: Props) {
                   {t.invitationText}
                   <Text
                     style={{ color: palette.primary, fontFamily: fonts.semiBold }}
-                    onPress={() =>
-                      navigation.navigate('ComingSoon', {
-                        id: 'invitations',
-                        title: dictionary.organizationsList.invitationLink,
-                        path: '/invitations',
-                      })
-                    }
+                    onPress={() => navigation.navigate('Invitations')}
                   >
                     {t.invitationLink}
                   </Text>
@@ -167,11 +176,7 @@ export default function OrganizationsScreen({ navigation }: Props) {
                 navigation.navigate('OrganizationForm', { organizationId: String(item.id) })
               }
               onProfile={() =>
-                navigation.navigate('ComingSoon', {
-                  id: 'organizationProfile',
-                  title: `${item.name} ${t.profile}`,
-                  path: `/organizations/profile/${item.id}`,
-                })
+                navigation.navigate('OrganizationProfile', { organizationId: String(item.id) })
               }
               onMessage={setMessage}
             />
@@ -188,7 +193,7 @@ export default function OrganizationsScreen({ navigation }: Props) {
           </Dialog.Content>
         </Dialog>
       </Portal>
-      <Snackbar visible={!!message} onDismiss={() => setMessage(null)} duration={3000}>
+      <Snackbar visible={!!message} onDismiss={dismissMessage} duration={3000}>
         {message}
       </Snackbar>
     </View>

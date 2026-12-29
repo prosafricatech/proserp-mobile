@@ -1,0 +1,110 @@
+// Extra procurement strings (grns) that web hardcodes in JSX or that mobile needs.
+// Web dictionary strings live in dictionary.procurement; add only what is missing there.
+// Keep keys aligned with src/i18n/sw/procurement/grns.ts.
+const grns = {
+  // Store profile › GRNs tab (Grns.jsx date filters) and GrnsListItemAction menu.
+  list: {
+    from: 'From',
+    to: 'To',
+    view: 'View',
+    attach: 'Attach',
+    close: 'Close',
+  },
+  // PurchaseOrderGrns rows and PurchaseOrderGrnsItemAction dialogs.
+  orderGrns: {
+    title: 'Order Grns',
+    billed: 'Billed',
+    unbilled: 'Unbilled',
+    unreceive: 'Unreceive {grnNo}',
+    edit: 'Edit {grnNo}',
+    attachments: '{grnNo} Attachments',
+    view: 'View {grnNo}',
+    createBill: 'Create Purchase Bill for {grnNo}',
+    unreceiveTitle: 'Unreceive Confirmation',
+    unreceiveMessage: 'Are you sure you want to unreceive this Grn?',
+    yes: 'Yes',
+  },
+  // PurchaseOrderReceiveForm (StoreSelector / CurrencySelector default labels, tab rows).
+  receive: {
+    store: 'Store',
+    currency: 'Currency',
+    notOwedToSupplier: '(Not owed to supplier)',
+    vatExempt: '(VAT Exempt)',
+    total: 'TOTAL',
+    failed: 'Something went wrong',
+  },
+  // GrnOnScreenPreview.
+  document: {
+    title: 'GOODS RECEIVED NOTE',
+    dateReceived: 'Date Received',
+    reference: 'Reference',
+    currency: 'Currency',
+    exchangeRate: 'Exchange Rate',
+    costFactor: 'Cost Factor',
+    supplier: 'Supplier',
+    receivingStore: 'Receiving Store',
+    costCenter: 'Cost Center',
+    receivedBy: 'Received By',
+    itemsReceived: 'ITEMS RECEIVED',
+    serialNo: 's/n',
+    product: 'Product',
+    quantity: 'Quantity',
+    unitPrice: 'Unit Price ({currency})',
+    amount: 'Amount ({currency})',
+    unitCost: 'Unit Cost ({currency})',
+    total: 'TOTAL',
+    additionalCosts: 'ADDITIONAL COSTS',
+    vatExempt: '(VAT Exempt)',
+    amountIn: 'Amount in {currency}',
+    exchangeRateValue: 'Exchange Rate: {rate}',
+    totalAdditionalCosts: 'TOTAL Additional Costs ({currency})',
+    totalValueOfGoods: 'Total Value of Goods ({currency})',
+    remarks: 'REMARKS',
+  },
+  // PurchaseBillFormDialog (the adjustment percentage field).
+  billForm: {
+    percent: '%',
+    clear: 'Clear',
+  },
+  // PurchaseBillDetailsDialog / PurchaseBillOnScreenPreview.
+  bill: {
+    title: 'PURCHASE BILL',
+    loadFailed: 'Failed to load this Purchase Bill.',
+    billDate: 'Bill Date',
+    dueDate: 'Due Date',
+    supplier: 'Supplier',
+    sourceDocument: 'Source Document',
+    internalReference: 'Internal Reference',
+    supplierReference: 'Supplier Reference',
+    preparedBy: 'Prepared By',
+    items: 'ITEMS',
+    item: 'Item',
+    qty: 'Qty',
+    rate: 'Rate',
+    amount: 'Amount',
+    vatExempt: '(VAT Exempt)',
+    adjustments: 'ADJUSTMENTS',
+    ledger: 'Ledger',
+    description: 'Description',
+    type: 'Type',
+    addition: 'Addition',
+    deduction: 'Deduction',
+    goodsServicesAmount: 'Goods/Services Amount',
+    vat: 'VAT',
+    netPayable: 'Net Payable to Supplier',
+    narration: 'NARRATION',
+    payments: 'PAYMENTS',
+    voucherNo: 'Voucher No.',
+    date: 'Date',
+    paidFrom: 'Paid From',
+    reference: 'Reference',
+    cancelled: 'Cancelled',
+    cancelledHint:
+      'Cancelled {date} — this payment was reversed, but the amount it applied here is unaffected and may no longer be accurate',
+    attachments: 'ATTACHMENTS',
+    attachmentsHint:
+      '{count} attachment(s) from the Purchase Order / Requisition — scroll down to view',
+  },
+};
+
+export default grns;

@@ -24,6 +24,7 @@ type Props<T extends FieldValues> = {
   | 'onSubmitEditing'
   | 'multiline'
   | 'numberOfLines'
+  | 'maxLength'
 >;
 
 // Label-above outlined field with an optional leading icon, like the web forms
@@ -48,7 +49,9 @@ export default function TextField<T extends FieldValues>({
       name={name}
       render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
         <>
-          <Text style={[styles.label, { color: palette.textSecondary }]}>{label}</Text>
+          {label ? (
+            <Text style={[styles.label, { color: palette.textSecondary }]}>{label}</Text>
+          ) : null}
           <TextInput
             mode="outlined"
             outlineStyle={styles.outline}

@@ -8,6 +8,7 @@ type Props = {
   title?: string;
   message?: string;
   confirming?: boolean;
+  confirmLabel?: string; // defaults to "Delete"
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -17,6 +18,7 @@ export default function ConfirmDialog({
   title = dictionary.masters.common.deleteTitle,
   message = dictionary.masters.common.deleteBody,
   confirming,
+  confirmLabel = dictionary.masters.common.delete,
   onCancel,
   onConfirm,
 }: Props) {
@@ -37,7 +39,7 @@ export default function ConfirmDialog({
             disabled={confirming}
             onPress={onConfirm}
           >
-            {dictionary.masters.common.delete}
+            {confirmLabel}
           </Button>
         </Dialog.Actions>
       </Dialog>

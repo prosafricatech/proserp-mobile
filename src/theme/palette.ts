@@ -5,6 +5,8 @@ export type Palette = {
   secondary: string;
   error: string;
   success: string;
+  warning: string;
+  info: string;
   textPrimary: string;
   textSecondary: string;
   divider: string;
@@ -18,6 +20,8 @@ export const lightPalette: Palette = {
   secondary: '#E44A77',
   error: '#E73145',
   success: '#0f8507',
+  warning: '#F39711',
+  info: '#2EB5C9',
   textPrimary: '#475259',
   textSecondary: '#8595A6',
   divider: '#DEE2E6',
@@ -31,6 +35,8 @@ export const darkPalette: Palette = {
   secondary: '#E44A77',
   error: '#E73145',
   success: '#3BD2A2',
+  warning: '#F39711',
+  info: '#2EB5C9',
   textPrimary: '#C5CDE6',
   textSecondary: '#9da9b7',
   divider: 'rgba(255,255,255,0.3)',

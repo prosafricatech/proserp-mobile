@@ -15,7 +15,8 @@ import {
 } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../auth/AuthProvider';
-import { dictionary } from '../../i18n';
+import { dictionary, format } from '../../i18n';
+import { useOutboxSummary } from '../../lib/offline/outbox';
 import { fonts } from '../../theme/palette';
 import { useAppTheme } from '../../theme/ThemeProvider';
 
@@ -58,6 +59,8 @@ export default function UserMenu() {
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  // Records saved offline that have not reached the server (Hatua 12): they stay on the device.
+  const { total: unsent } = useOutboxSummary();
   const user = authUser?.user;
   const organization = authOrganization?.organization;
   const mainColor = organization?.settings?.main_color || 'transparent';
@@ -105,10 +108,8 @@ export default function UserMenu() {
                 textStyle={{ color: palette.primary }}
                 onPress={() =>
                   go(() =>
-                    navigation.navigate('ComingSoon', {
-                      id: 'organizationProfile',
-                      title: organization.name,
-                      path: `/organizations/profile/${organization.id}`,
+                    navigation.navigate('OrganizationProfile', {
+                      organizationId: String(organization.id),
                     })
                   )
                 }
@@ -150,8 +151,13 @@ export default function UserMenu() {
 
         <Dialog visible={confirm} onDismiss={() => setConfirm(false)}>
           <Dialog.Title>{t.confirmTitle}</Dialog.Title>
-          <Dialog.Content>
+          <Dialog.Content style={styles.confirmBody}>
             <Text>{t.confirmBody}</Text>
+            {unsent > 0 ? (
+              <Text style={{ color: palette.warning }}>
+                {format(dictionary.offline.signOutPending, { count: unsent })}
+              </Text>
+            ) : null}
           </Dialog.Content>
           <Dialog.Actions>
             <Button onPress={() => setConfirm(false)}>{t.cancel}</Button>
@@ -184,5 +190,6 @@ const styles = StyleSheet.create({
   head: { alignItems: 'center', padding: 20, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 18, marginTop: 12 },
   chip: { marginTop: 8 },
+  confirmBody: { gap: 12 },
   warning: { color: '#F39711', textDecorationLine: 'underline', textAlign: 'center', marginTop: 8 },
 });

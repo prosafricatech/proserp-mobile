@@ -1,0 +1,232 @@
+// Bank reconciliation and the reconciliation statement: strings mobile needs that web hardcodes or lacks
+// (read as dictionary.accountsExtra.bankReconciliation). Keep keys aligned with src/i18n/sw/accountsExtra/bankReconciliation.ts.
+const bankReconciliation = {
+  // BankAccounts, BankAccountListItem and BankAccountListItemAction (hardcoded English on web).
+  accounts: {
+    title: 'Bank Reconciliation',
+    never: 'Never',
+    reconcile: 'Reconcile',
+    edit: 'Edit',
+    delete: 'Delete',
+    confirmDeleteTitle: 'Confirm Delete',
+    confirmDeleteMessage: 'Are you sure you want to delete the bank account for {name}?',
+    deleteFailed: 'Failed to delete bank account',
+    yes: 'Yes',
+    openWorkspace: 'Open the reconciliation of {name}',
+  },
+  // BankAccountForm: web's yup schema shows yup's default English messages for the tolerance.
+  accountForm: {
+    toleranceNumber: 'Auto-match day tolerance must be a number',
+    toleranceMin: 'Auto-match day tolerance must be 0 or more',
+    toleranceMax: 'Auto-match day tolerance must be 60 or less',
+    // The clear button of the bank picker (web's MUI Autocomplete clear icon).
+    clearBank: 'Clear bank',
+  },
+  // BankReconciliationWorkspace (hardcoded English on web).
+  workspace: {
+    // Web locked-hint.ts: the tooltip of every action a completed statement switches off.
+    lockedHint: 'This statement is completed — reopen it to change this.',
+    noStatement: 'No statement has been imported for this bank account yet.',
+    importStatement: 'Import Bank Statement',
+    importNewStatement: 'Import New Statement',
+    deleteStatement: 'Delete Statement',
+    statementReport: 'Reconciliation Statement',
+    statementPeriod: 'Statement {from} – {to}',
+    statementOption: '{from} – {to} ({status}{unmatched})',
+    statementUnmatched: ', {count} unmatched',
+    selectStatement: 'Statement',
+    reopen: 'Reopen',
+    complete: 'Complete Reconciliation',
+    completeSuccess: 'Reconciliation completed successfully',
+    completeFailed: 'Failed to complete reconciliation',
+    reopenTitle: 'Reopen this reconciliation?',
+    reopenMessage:
+      'This statement was completed and is locked. Reopening lets matches be changed again, and clears its "last reconciled" date until you complete it again. The change is recorded in the audit trail.',
+    reopenSuccess: 'Statement reopened',
+    reopenFailed: 'Failed to reopen statement',
+    deleteTitle: 'Delete this statement?',
+    deleteMessage:
+      'This permanently deletes the imported statement, every one of its lines, and all matches made against it — freeing up any book entries they were linked to. This cannot be undone. Start this reconciliation over from scratch?',
+    deleteSuccess: 'Statement deleted',
+    deleteFailed: 'Failed to delete statement',
+    restoreSuccess: 'Line restored',
+    restoreFailed: 'Failed to restore line',
+    unmarkSuccess: 'Removed from outstanding',
+    unmarkFailed: 'Failed to unmark',
+    bulkSuccess: 'Done',
+    bulkFailed: 'Bulk action failed',
+    selectedCount: '{count} selected',
+    selectAll: 'Select all ({count})',
+    bulkTitleOne: '{action} 1 item?',
+    bulkTitleMany: '{action} {count} items?',
+    yes: 'Yes',
+    from: 'From',
+    to: 'To',
+    clearDate: 'Clear date',
+    search: 'Search',
+    searchPlaceholder: 'Description, reference, voucher, amount…',
+    clearFilters: 'Clear filters',
+    tabs: {
+      unmatchedLines: 'Unmatched Statement Lines ({count})',
+      unmatchedEntries: 'Unmatched Book Entries ({count})',
+      matched: 'Matched ({count})',
+      ignored: 'Ignored ({count})',
+      outstanding: 'Outstanding ({count})',
+    },
+    noFilterMatches: 'Nothing matches the current filters.',
+    emptyUnmatchedLines: 'No unmatched statement lines.',
+    emptyUnmatchedEntries: 'No unmatched book entries.',
+    emptyMatched: 'No matched lines yet.',
+    emptyIgnored: 'No ignored lines.',
+    emptyOutstanding: 'No outstanding book entries.',
+    ignoreSelected: 'Ignore selected',
+    ignoreSelectedConfirm:
+      'Selected lines are set aside as not expected to match any book entry. Lines that already have book entries linked are skipped. You can restore them from the Ignored tab.',
+    markOutstanding: 'Mark outstanding',
+    markOutstandingConfirm:
+      'Selected book entries are acknowledged as timing differences and excluded from the difference until they clear on a future statement. Entries already fully matched are skipped. You can unmark them from the Outstanding tab.',
+    restoreSelected: 'Restore selected',
+    restoreSelectedConfirm: 'Selected lines go back to Unmatched Statement Lines.',
+    restore: 'Restore',
+    outstandingHelp:
+      'Book entries acknowledged as genuine timing differences (e.g. a cheque not yet presented, a deposit not yet credited) — excluded from the difference above until they clear on a future statement.',
+    unmarkSelected: 'Unmark selected',
+    unmarkSelectedConfirm:
+      'Selected book entries go back to Unmatched Book Entries and count towards the difference again.',
+    markedBy: 'Marked outstanding by {name} on {date}',
+    markedNote: ' — "{note}"',
+    unknownUser: 'unknown',
+    unmark: 'Unmark',
+    showMore: 'Show more ({shown} of {total} shown)',
+    selectRow: 'Select',
+  },
+  // DifferenceSummary.
+  summary: {
+    closingBalance: 'Statement Closing Balance',
+    bookBalance: 'Book Balance',
+    difference: 'Difference',
+    completed: 'This reconciliation has been completed.',
+    unbalanced:
+      'Match or ignore the remaining statement lines, and match or mark as outstanding the remaining book entries, to bring the difference to zero before completing this reconciliation.',
+    balanced: 'Balanced — ready to complete this reconciliation.',
+  },
+  // Shared by UnmatchedLineRow, UnmatchedJournalRow and MatchedLineGroup.
+  rows: {
+    matchSuccess: 'Matched successfully',
+    matchFailed: 'Failed to match',
+    removeSuccess: 'Removed successfully',
+    removeFailed: 'Failed to remove',
+    remaining: 'Remaining: {amount}',
+    selectedTotal: 'Selected: {selected} / Remaining: {remaining}',
+    match: 'Match',
+    unlink: 'Unlink {name}',
+  },
+  // UnmatchedLineRow.
+  lineRow: {
+    ignoreSuccess: 'Line ignored',
+    ignoreFailed: 'Failed to ignore',
+    reference: 'Ref: {reference}',
+    matchTo: 'Match to book entries',
+    searchJournals: 'Search journals…',
+    suggestions: 'Suggestions (tap to select, amount matches but not auto-confirmed):',
+  },
+  // UnmatchedJournalRow.
+  journalRow: {
+    markOutstandingSuccess: 'Marked as outstanding',
+    markOutstandingFailed: 'Failed to mark as outstanding',
+    cancelSuccess: 'Transaction cancelled',
+    cancelFailed: 'Failed to cancel transaction',
+    deleteSuccess: 'Transaction deleted',
+    deleteFailed: 'Failed to delete transaction',
+    deleteTitle: 'Delete this {type}?',
+    deleteMessage:
+      'This permanently deletes the transaction and its book entry. This cannot be undone. Continue?',
+    combineLines: 'Combine statement lines',
+    searchLines: 'Search statement lines…',
+    markOutstanding: 'Mark as Outstanding (timing difference)',
+    cancel: 'Cancel {type}',
+    delete: 'Delete {type}',
+  },
+  // MatchedLineGroup.
+  matched: {
+    unmatchAllSuccess: 'Unmatched successfully',
+    unmatchAllFailed: 'Failed to unmatch',
+    undoSuccess: 'Undone',
+    undoFailed: 'Failed to undo',
+    undoTitle: 'Undo this transaction?',
+    undoMessage:
+      'This permanently deletes the transaction that was posted for this match — not just the match itself. This cannot be undone. Continue?',
+    statement: 'Statement',
+    bookEntries: '{count} book entries',
+    unmatchAll: 'Unmatch All',
+    bookEntry: 'Book Entry',
+    gap: '{days}d gap',
+    gapBeforeOne: 'Book entry dated 1 day before the statement line — the bank settled late.',
+    gapBeforeMany:
+      'Book entry dated {days} days before the statement line — the bank settled late.',
+    gapAfterOne: 'Book entry dated 1 day after the statement line.',
+    gapAfterMany: 'Book entry dated {days} days after the statement line.',
+    gapExceedsTolerance:
+      " That's wider than this account's own {tolerance}-day suggestion window — double-check this is the right match.",
+    gapCheck: ' Double-check this is the right match.',
+    undo: 'Undo',
+  },
+  // ReconciliationStatementReport and ReconciliationStatementOnScreen (hardcoded English on web;
+  // the PDF and Excel keep web's English labels).
+  statementReport: {
+    title: 'Reconciliation Statement',
+    bankAccount: 'Bank account',
+    from: 'From',
+    to: 'To',
+    generate: 'Generate',
+    close: 'Close',
+    views: {
+      both: 'Both',
+      reconciled: 'Reconciled',
+      unreconciled: 'Unreconciled',
+    },
+    loadFailed: 'Failed to load the reconciliation statement',
+    exportFailed: 'The Excel file could not be created',
+    subtitle: '{account} · {from} to {to} · {view}',
+    statementsCovered: 'Statements covered',
+    noStatements: 'No bank statement overlaps this period.',
+    balances: 'Balances',
+    bank: 'Bank',
+    books: 'Books',
+    difference: 'Difference',
+    wholePeriod: 'Whole period',
+    bankLines: 'Bank lines',
+    bookEntries: 'Book entries',
+    linesTitle: 'Bank statement lines ({count})',
+    entriesTitle: 'Book entries ({count})',
+    empty: 'Nothing to show for this selection.',
+    notYetMatched: '{amount} not yet matched',
+    // On-screen flags keep web's symbols.
+    flagChips: {
+      reconciled: '✔ Reconciled',
+      unreconciled: '✖ Unreconciled',
+      partial: '◐ Partly matched',
+      outstanding: '◷ Outstanding',
+      ignored: '○ Ignored',
+    },
+    // reconciliation-statement-helpers wording, as shown on screen.
+    text: {
+      views: {
+        both: 'Reconciled and unreconciled',
+        reconciled: 'Reconciled only',
+        unreconciled: 'Unreconciled only',
+      },
+      noVoucher: '[no voucher]',
+      daysEarlier: '{days}d earlier',
+      daysLater: '{days}d later',
+      matchedBy: '{name}, {date}',
+      completedBy: ' by {name} on {date}',
+      balances: 'Bank {bankOpening} → {bankClosing} · Books {bookOpening} → {bookClosing}',
+      opening: 'Opening',
+      movement: 'Movement',
+      closing: 'Closing',
+    },
+  },
+};
+
+export default bankReconciliation;

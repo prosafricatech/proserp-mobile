@@ -15,6 +15,11 @@ import {
 } from 'react-native-paper';
 import { getErrorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
+import {
+  getLetterhead,
+  letterheadBody,
+  letterheadCss,
+} from '../../components/documents/letterhead';
 import { dictionary } from '../../i18n';
 import { escapeHtml, shareExcel, sharePdf } from '../../lib/files/share';
 import { dashboardApi, type ProductSale } from '../../api/modules/dashboard/services';
@@ -51,10 +56,14 @@ const productSalesHtml = (
   }
 ) => {
   const main = o.org?.settings?.main_color || '#2113AD';
+  // Web PdfPage (A4): the organization's letterhead; web PdfLogo gives way to its header image.
+  const letterhead = getLetterhead(o.org);
 
-  const logo = o.org?.logo_path
-    ? `<img src="${escapeHtml(o.org.logo_path)}" style="height:48px" />`
-    : `<b>${escapeHtml(o.org?.name)}</b>`;
+  const logo = letterhead.header
+    ? ''
+    : o.org?.logo_path
+      ? `<img src="${escapeHtml(o.org.logo_path)}" style="height:48px" />`
+      : `<b>${escapeHtml(o.org?.name)}</b>`;
   const period = `${readableDate(o.params.from)} - ${readableDate(o.params.to)}`;
   const orderedBy = `${cap(o.params.order_by)} ${cap(o.params.order_direction)}`;
   const salesPerson = o.salesPersons.length
@@ -95,10 +104,13 @@ const productSalesHtml = (
           .revenue { color: #2196f3; }
           .cogs { color: red; }
           .profit { color: green; }
+          ${letterheadCss(letterhead, '0px')}
         </style>
       </head>
       <body>
-        <div class="head">
+        ${letterheadBody(
+          letterhead,
+          `<div class="head">
           ${logo}
           <div style="text-align: right">
             <h1>TOP PRODUCTS</h1>
@@ -126,7 +138,8 @@ const productSalesHtml = (
             <th class="r">Margin</th>
           </tr>
           ${tableRows}
-        </table>
+        </table>`
+        )}
       </body>
     </html>`;
 };

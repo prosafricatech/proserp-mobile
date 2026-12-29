@@ -1,0 +1,122 @@
+// Bio Farming strings: the Bio Farming dashboard.
+// Read as dictionary.bioProduction.dashboard. Owner: B4 (dashboard, reports, feed projection).
+// Keep keys aligned with src/i18n/sw/bioProduction/dashboard.ts.
+const dashboard = {
+  // ---- Copied from web dictionary.bioProduction.dashboard
+  // (src/dictionaries/en/bioProduction/bioProduction.json). ----
+  title: 'Bio Farming Dashboard',
+  updated: 'Updated {time}',
+  refresh: 'Refresh',
+  kpis: {
+    openBatches: 'Open batches',
+    alive: '{count} alive',
+    unitsInUse: 'Units in use',
+    mortality: 'Deaths',
+    feed: 'Feed cost',
+    wip: 'Cost in WIP',
+    harvest: 'Harvested',
+    produce: 'Produce collected',
+    none: 'None in this period',
+    vsPrevious: '{change} vs previous period',
+    fcr: 'Feed conversion (FCR)',
+    fcrHint: '{feed} kg of feed for {gain} kg gained, over {batches} batches',
+    fcrNone: 'Not enough weighings',
+    fcrVs: '{change} vs previous period',
+    biomass: 'Estimated biomass of open batches',
+    biomassHint: '{weighed} of {total} weighed in the last 30 days',
+    biomassInfo:
+      'About how much the open batches weigh together: the animals alive in each times its last average weight. A batch not weighed in the last 30 days counts at its older weight, or at the weight its stage opened with, so it is an estimate; one with no weight at all is left out. Weigh batches regularly to keep it close.',
+    comparedWith: 'Compared with {from} – {to}',
+  },
+  alerts: {
+    title: 'Needs attention',
+    none: 'Nothing needs attention here.',
+    critical: '{count} critical',
+    watch: '{count} to watch',
+    showAll: 'Show all {count}',
+    showLess: 'Show less',
+    open: 'Open',
+    conditions: 'Conditions',
+    tabs: {
+      conditions: 'Conditions',
+      mortality: 'Mortality',
+      feeding: 'Feeding',
+      stages: 'Stages',
+      activities: 'Activities',
+    },
+    levels: {
+      watch: 'watch',
+      critical: 'critical',
+    },
+    outside: 'Outside the {level} range',
+    unmeasured: '{unit} has not been measured',
+    lastMeasured: 'Last measured {days} days ago',
+    neverMeasured: 'No reading has been taken on it yet',
+    abnormal:
+      '{abnormal} deaths beyond the {pct}% allowance and not yet written off ({died} of {opening} died)',
+    noFeed: 'No feed recorded for {days} days',
+    neverFed: 'No feed recorded since it started, {days} days ago',
+    overStage: '{over} days past the expected {expected} days in {stage}',
+    farm: 'Farm: {name}',
+    activityLate: '{days} days late, due every {every} days, last done {last}',
+    activityNever: '{days} days late, due every {every} days, not logged yet',
+  },
+  trends: {
+    fcr: 'FCR (feed per kg gained)',
+    deaths: 'Deaths',
+    feed: 'Feed cost',
+    readings: 'Out-of-range readings',
+    output: 'Harvest and produce quantity',
+    interval: 'Interval',
+    day: 'Daily',
+    week: 'Weekly',
+    month: 'Monthly',
+    year: 'Yearly',
+    none: 'Nothing in this period.',
+    weekOf: 'Week of {date}',
+    watch: 'Watch',
+    critical: 'Critical',
+    harvestSeries: 'Harvested',
+    produceSeries: 'Produce collected',
+    loadFailed: 'This chart could not be loaded.',
+  },
+  occupancy: {
+    title: 'Units in use',
+    ofTotal: '{used} of {total}',
+  },
+  activity: {
+    title: 'Recent records',
+    none: 'No records yet',
+    lines: '{count} lines',
+    by: 'by {name}',
+  },
+  sections: {
+    now: 'Right now',
+    period: 'In the selected period',
+  },
+  filters: {
+    from: 'From',
+    to: 'To',
+    farms: 'Farms',
+    allFarms: 'All my farms',
+    presets: {
+      today: 'Today',
+      last7: 'Last 7 days',
+      last30: 'Last 30 days',
+      thisMonth: 'This month',
+      thisYear: 'This year',
+    },
+  },
+  empty: {
+    title: 'There is no farm to show yet',
+    text: 'The dashboard shows the farms you work on. Create a farm, or ask an administrator to add you as a user of one.',
+    action: 'Go to Farms',
+    askAdmin: 'You are not a user of any farm yet. Ask an administrator to add you to a farm.',
+  },
+  error: {
+    title: 'The dashboard could not be loaded',
+    retry: 'Try again',
+  },
+};
+
+export default dashboard;

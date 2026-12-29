@@ -5,10 +5,11 @@ import ProsRqList from '../../../components/list/ProsRqList';
 import { dictionary } from '../../../i18n';
 import CurrencyListItem from './CurrencyListItem';
 import CurrencyActionTail from './CurrencyActionTail';
+import { currencyKeys } from './currencyQueries';
 
 export function Currencies() {
   const { authOrganization } = useAuth();
-  const queryKey = ['masters', authOrganization?.organization.id, 'currencies'];
+  const queryKey = currencyKeys.all(authOrganization?.organization.id);
   return (
     <ProsRqList<Currency, Record<string, never>>
       title={dictionary.masters.currencies.title}

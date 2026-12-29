@@ -1,3 +1,4 @@
+import type { ModuleSettingKey } from '../constants/moduleSettings';
 import type { AuthOrganization, AuthUser } from './types';
 
 // Ported from live-repo's auth provider as pure functions so they can be
@@ -57,7 +58,7 @@ export const organizationHasSubscribed = (
 
 export const moduleSetting = (
   authOrganization: AuthOrganization | null,
-  setting: { module_id: string; id: string }
+  setting: ModuleSettingKey
 ) => {
   const subscriptions = authOrganization?.organization?.active_subscriptions;
   if (!subscriptions) return undefined;

@@ -15,7 +15,12 @@ type Props<T extends FieldValues> = {
   label: string;
   helper?: string;
   existingUrl?: string | null; // what the server already has (edit mode)
+  wide?: boolean; // banner-shaped images (letterheads): full-width preview above the buttons
 };
+
+// The picked image, plus its size in bytes when the picker reports it (for size limits).
+// It is still a PickedFile, so toFormData() uploads it unchanged.
+export type PickedImage = PickedFile & { size?: number };
 
 // RN has no <input type="file">: pick from the photo library, preview it, or clear it.
 // The field value is a PickedFile (new upload) or null (keep what the server has).
@@ -25,6 +30,7 @@ export default function ImageField<T extends FieldValues>({
   label,
   helper,
   existingUrl,
+  wide = false,
 }: Props<T>) {
   const { palette } = useAppTheme();
   const [denied, setDenied] = useState(false);
@@ -54,7 +60,8 @@ export default function ImageField<T extends FieldValues>({
             uri: asset.uri,
             name: asset.fileName ?? `${String(name)}.png`,
             type: asset.mimeType ?? 'image/png',
-          } satisfies PickedFile);
+            size: asset.fileSize,
+          } satisfies PickedImage);
         };
 
         return (
@@ -63,6 +70,7 @@ export default function ImageField<T extends FieldValues>({
             <View
               style={[
                 styles.box,
+                wide && styles.boxWide,
                 {
                   borderColor: error ? palette.error : palette.divider,
                   backgroundColor: palette.paper,
@@ -70,13 +78,22 @@ export default function ImageField<T extends FieldValues>({
               ]}
             >
               {previewUri ? (
-                <Image source={{ uri: previewUri }} style={styles.preview} contentFit="contain" />
+                <Image
+                  source={{ uri: previewUri }}
+                  style={[styles.preview, wide && styles.previewWide]}
+                  contentFit="contain"
+                />
               ) : (
                 <View
-                  style={[styles.preview, styles.empty, { backgroundColor: palette.background }]}
+                  style={[
+                    styles.preview,
+                    wide && styles.previewWide,
+                    styles.empty,
+                    { backgroundColor: palette.background },
+                  ]}
                 />
               )}
-              <View style={styles.actions}>
+              <View style={[styles.actions, wide && styles.actionsWide]}>
                 <Button icon="image-outline" compact mode="outlined" onPress={pick}>
                   {dictionary.organizationForm.upload}
                 </Button>
@@ -116,7 +133,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
   },
+  boxWide: { flexDirection: 'column', alignItems: 'stretch' },
   preview: { width: 72, height: 72, borderRadius: 8 },
+  previewWide: { width: '100%', height: 105 },
   empty: { borderRadius: 8 },
   actions: { flex: 1, gap: 6, alignItems: 'flex-start' },
+  actionsWide: { flex: 0, flexDirection: 'row', flexWrap: 'wrap' },
 });

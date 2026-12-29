@@ -1,20 +1,10 @@
 import dayjs from 'dayjs';
-import React, { useMemo, useState } from 'react';
-import { Pressable, SectionList, StyleSheet, View } from 'react-native';
-import {
-  Appbar,
-  Button,
-  Checkbox,
-  Chip,
-  Icon,
-  List,
-  Modal,
-  Portal,
-  Text,
-} from 'react-native-paper';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Button, Chip, Icon, Text } from 'react-native-paper';
 import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../auth/AuthProvider';
+import CostCenterMultiSelect from '../../components/form/CostCenterMultiSelect';
 import '../../components/form/DateField'; // registers the date picker's translations
 import { dictionary } from '../../i18n';
 import { fonts } from '../../theme/palette';
@@ -148,125 +138,33 @@ function DateTimeField({
 }
 
 // live-repo masters/costCenters/CostCenterSelector.tsx (multiple, grouped by type).
-const TYPE_ORDER: [string | null, keyof typeof dictionary.dashboard.costCenterTypes][] = [
-  [null, 'unspecified'],
-  ['Work Center', 'workCenter'],
-  ['Sales Outlet', 'salesOutlet'],
-  ['Fuel Station', 'fuelStation'],
-  ['Project', 'project'],
-];
-
 function CostCenterSelector() {
   const { authOrganization } = useAuth();
   const { setChartFilters } = useDashboardSettings();
-  const { palette } = useAppTheme();
-  const [open, setOpen] = useState(false);
-  const options: CostCenter[] = useMemo(
-    () => authOrganization?.costCenters ?? [],
-    [authOrganization?.costCenters]
-  );
   // Empty selection = the default filters (web shows nothing pre-selected).
   const [selected, setSelected] = useState<CostCenter[]>([]);
-
-  const sections = useMemo(
-    () =>
-      TYPE_ORDER.map(([type, key]) => ({
-        title: t.costCenterTypes[key],
-        data: options.filter((c) =>
-          type === null ? !c.type || !TYPE_ORDER.some(([tt]) => tt === c.type) : c.type === type
-        ),
-      })).filter((s) => s.data.length),
-    [options]
-  );
 
   const apply = (next: CostCenter[]) => {
     setSelected(next);
     setChartFilters((f) =>
       next.length
         ? { ...f, cost_center_ids: next.map((c) => c.id), costCenters: next }
-        : { ...f, cost_center_ids: 'all', costCenters: options }
+        : { ...f, cost_center_ids: 'all', costCenters: authOrganization?.costCenters ?? [] }
     );
   };
-  const toggle = (c: CostCenter) =>
-    apply(
-      selected.some((s) => String(s.id) === String(c.id))
-        ? selected.filter((s) => String(s.id) !== String(c.id))
-        : [...selected, c]
-    );
 
   return (
     <View style={styles.field}>
-      <Text style={[styles.label, { color: palette.textSecondary }]}>{t.costCenterLabel}</Text>
-      <Pressable
-        onPress={() => setOpen(true)}
-        style={[styles.selector, { borderColor: palette.divider }]}
-      >
-        {selected.length ? (
-          <View style={styles.chips}>
-            {selected.map((c) => (
-              <Chip key={String(c.id)} compact onClose={() => toggle(c)}>
-                {c.name}
-              </Chip>
-            ))}
-          </View>
-        ) : (
-          <Text style={{ color: palette.textSecondary, flex: 1 }}>{t.costCenterLabel}</Text>
-        )}
-        <Icon source="chevron-down" size={20} color={palette.textSecondary} />
-      </Pressable>
-      <Portal>
-        <Modal
-          visible={open}
-          onDismiss={() => setOpen(false)}
-          contentContainerStyle={[styles.modal, { backgroundColor: palette.paper }]}
-        >
-          <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
-            <Appbar.Header statusBarHeight={0} style={{ backgroundColor: palette.paper }}>
-              <Appbar.BackAction onPress={() => setOpen(false)} />
-              <Appbar.Content title={t.costCenterLabel} />
-            </Appbar.Header>
-            <SectionList
-              sections={sections}
-              keyExtractor={(c) => String(c.id)}
-              renderSectionHeader={({ section }) => (
-                <List.Subheader style={{ backgroundColor: palette.background }}>
-                  {section.title}
-                </List.Subheader>
-              )}
-              renderItem={({ item }) => (
-                <Checkbox.Item
-                  label={item.name}
-                  status={
-                    selected.some((s) => String(s.id) === String(item.id)) ? 'checked' : 'unchecked'
-                  }
-                  onPress={() => toggle(item)}
-                  position="leading"
-                  labelStyle={styles.option}
-                />
-              )}
-            />
-          </SafeAreaView>
-        </Modal>
-      </Portal>
+      <CostCenterMultiSelect label={t.costCenterLabel} value={selected} onChange={apply} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   field: { marginBottom: 10 },
   label: { fontFamily: fonts.semiBold, fontSize: 13, marginBottom: 6 },
   fieldButton: { justifyContent: 'flex-start' },
   fieldOutline: { borderRadius: 8 },
-  selector: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 10,
-    minHeight: 48,
-  },
-  chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   figures: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -281,6 +179,4 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 4,
   },
-  modal: { flex: 1 },
-  option: { textAlign: 'left' },
 });

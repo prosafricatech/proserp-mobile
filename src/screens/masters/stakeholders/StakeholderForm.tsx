@@ -15,6 +15,7 @@ import SelectField from '../../../components/form/SelectField';
 import TextField from '../../../components/form/TextField';
 import { dictionary } from '../../../i18n';
 import { useAppTheme } from '../../../theme/ThemeProvider';
+import { stakeholderKeys } from './stakeholderQueries';
 
 const normalizeId = (value: string) => (/^\d+$/.test(value) ? Number(value) : value);
 const normalizeIds = (values: string[]) => values.map(normalizeId);
@@ -114,7 +115,7 @@ export default function StakeholderForm({ visible, stakeholder, onDismiss }: Pro
         : stakeholdersApi.create(payload as never);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['masters', organizationId, 'stakeholders'] });
+      void queryClient.invalidateQueries({ queryKey: stakeholderKeys.all(organizationId) });
       setNotice(stakeholder ? common.saved : common.created);
       onDismiss();
     },

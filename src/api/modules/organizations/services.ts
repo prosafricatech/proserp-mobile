@@ -31,6 +31,14 @@ export type OrganizationValues = {
   tagline?: string | null;
   logo?: PickedFile | null;
   organization_symbol?: PickedFile | null;
+  // PDF letterhead (edit form only; web also sends the defaults on create).
+  pdf_template?: 'standard' | 'letterhead';
+  header_image?: PickedFile | null;
+  footer_image?: PickedFile | null;
+  remove_header_image?: boolean;
+  remove_footer_image?: boolean;
+  hide_letterhead_contacts?: boolean;
+  hide_letterhead_tax_numbers?: boolean;
 };
 
 export type CreateOrganizationResponse = {

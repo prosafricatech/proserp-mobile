@@ -118,7 +118,15 @@ const MENU_GATES: Record<string, Gate> = {
   harvestRound: any(P.BIO_RECORDS_READ),
   produceRound: any(P.BIO_RECORDS_READ),
   measurementsRound: any(P.BIO_RECORDS_READ),
+  activitiesRound: any(P.BIO_RECORDS_READ),
+  bioReports: any(P.BIO_REPORTS_READ),
   farms: any(P.BIO_FARMS_READ, P.BIO_FARMS_CREATE, P.BIO_FARMS_EDIT, P.BIO_FARMS_DELETE),
+  unitGroups: any(
+    P.BIO_UNIT_GROUPS_READ,
+    P.BIO_UNIT_GROUPS_CREATE,
+    P.BIO_UNIT_GROUPS_EDIT,
+    P.BIO_UNIT_GROUPS_DELETE
+  ),
   productionUnits: any(
     P.BIO_PRODUCTION_UNITS_READ,
     P.BIO_PRODUCTION_UNITS_CREATE,

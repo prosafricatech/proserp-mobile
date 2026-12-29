@@ -21,7 +21,13 @@ type Values = {
   allows_fractional: boolean;
   description: string;
 };
-type Props = { visible: boolean; unit?: MeasurementUnit | null; onDismiss: () => void };
+type Props = {
+  visible: boolean;
+  unit?: MeasurementUnit | null;
+  onDismiss: () => void;
+  // Web addNewUnit: called with the unit a create returned, so a product form can select it.
+  onSaved?: (unit: MeasurementUnit) => void;
+};
 const t = dictionary.masters.measurementUnits;
 const common = dictionary.masters.common;
 const schema = yup.object({
@@ -46,7 +52,7 @@ const dimensions = [
   { value: 'length', label: t.dimensions.length },
 ];
 
-export default function MeasurementUnitForm({ visible, unit, onDismiss }: Props) {
+export default function MeasurementUnitForm({ visible, unit, onDismiss, onSaved }: Props) {
   const { palette } = useAppTheme();
   const { authOrganization } = useAuth();
   const queryClient = useQueryClient();
@@ -63,17 +69,21 @@ export default function MeasurementUnitForm({ visible, unit, onDismiss }: Props)
     },
   });
   const mutation = useMutation({
-    mutationFn: (values: Values) => {
+    mutationFn: async (values: Values) => {
       const payload = {
         ...values,
         base_factor: values.base_factor ? Number(values.base_factor) : null,
         allows_fractional: values.allows_fractional !== false,
       };
-      return unit
-        ? measurementUnitsApi.update({ ...payload, id: unit.id } as never)
-        : measurementUnitsApi.create(payload as never);
+      if (unit) {
+        await measurementUnitsApi.update({ ...payload, id: unit.id } as never);
+        return null;
+      }
+      const created = await measurementUnitsApi.create(payload as never);
+      return created?.measurementUnit ?? null;
     },
-    onSuccess: () => {
+    onSuccess: (createdUnit) => {
+      if (createdUnit) onSaved?.(createdUnit);
       void queryClient.invalidateQueries({
         queryKey: ['masters', authOrganization?.organization.id, 'measurementUnits'],
       });

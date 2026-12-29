@@ -13,7 +13,13 @@ import {
 } from 'react-native-paper';
 import { getErrorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
+import type { Organization } from '../../auth/types';
 import { dictionary } from '../../i18n';
+import {
+  getLetterhead,
+  letterheadBody,
+  letterheadCss,
+} from '../../components/documents/letterhead';
 import { escapeHtml, sharePdf } from '../../lib/files/share';
 import {
   dashboardApi,
@@ -161,9 +167,14 @@ const lowStockHtml = (
   const light = org.settings?.light_color || '#bec5da';
   const contrast = org.settings?.contrast_text || '#fff';
 
-  const logo = org.logo_path
-    ? `<img src="${escapeHtml(org.logo_path)}" style="height:48px" />`
-    : `<b>${escapeHtml(org.name)}</b>`;
+  // Web PdfPage (A4): the organization's letterhead; web PdfLogo gives way to its header image.
+  const letterhead = getLetterhead(org as Organization);
+
+  const logo = letterhead.header
+    ? ''
+    : org.logo_path
+      ? `<img src="${escapeHtml(org.logo_path)}" style="height:48px" />`
+      : `<b>${escapeHtml(org.name)}</b>`;
 
   // Web colours stock below half the threshold dark red, the rest orange.
   const stockColour = (available: number, threshold: number) =>
@@ -224,15 +235,19 @@ const lowStockHtml = (
           th { background: ${main}; color: ${contrast}; text-align: left; padding: 4px; }
           td { padding: 4px; }
           tr:nth-child(even) td { background: ${light}; }
+          ${letterheadCss(letterhead, '0px')}
         </style>
       </head>
       <body>
-        <div class="head">
+        ${letterheadBody(
+          letterhead,
+          `<div class="head">
           ${logo}
           <h1>LOW STOCKS ALERTS</h1>
         </div>
         <div><b>Printed On</b><br />${escapeHtml(readableDate(undefined))}</div>
-        ${storeTables}
+        ${storeTables}`
+        )}
       </body>
     </html>`;
 };

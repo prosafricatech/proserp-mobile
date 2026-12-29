@@ -8,6 +8,7 @@ import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import { PERMISSIONS as P } from '../../../constants/permissions';
 import { dictionary } from '../../../i18n';
 import StakeholderForm from './StakeholderForm';
+import { stakeholderKeys } from './stakeholderQueries';
 
 type Props = { stakeholder: Stakeholder };
 export default function StakeholderItemActions({ stakeholder }: Props) {
@@ -24,7 +25,7 @@ export default function StakeholderItemActions({ stakeholder }: Props) {
     mutationFn: () => stakeholdersApi.remove(stakeholder.id),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['masters', authOrganization?.organization.id, 'stakeholders'],
+        queryKey: stakeholderKeys.all(authOrganization?.organization.id),
       });
       setConfirmDelete(false);
       setNotice(common.deleted);

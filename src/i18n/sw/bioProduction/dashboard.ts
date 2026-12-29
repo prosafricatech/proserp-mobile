@@ -1,0 +1,122 @@
+import type en from '../../en/bioProduction/dashboard';
+
+// Swahili for dictionary.bioProduction.dashboard; typed against the English file.
+const dashboard: typeof en = {
+  // ---- Copied from web dictionary.bioProduction.dashboard
+  // (src/dictionaries/sw/bioProduction/bioProduction.json). ----
+  title: 'Dashibodi ya Shamba',
+  updated: 'Imesasishwa {time}',
+  refresh: 'Onyesha upya',
+  kpis: {
+    openBatches: 'Makundi yaliyo wazi',
+    alive: '{count} walio hai',
+    unitsInUse: 'Vitengo vinavyotumika',
+    mortality: 'Vifo',
+    feed: 'Gharama ya chakula',
+    wip: 'Gharama iliyo WIP',
+    harvest: 'Vilivyovunwa',
+    produce: 'Mazao yaliyokusanywa',
+    none: 'Hakuna katika kipindi hiki',
+    vsPrevious: '{change} ikilinganishwa na kipindi kilichopita',
+    fcr: 'Ubadilishaji wa chakula (FCR)',
+    fcrHint: 'Kilo {feed} za chakula kwa kilo {gain} zilizoongezeka, katika makundi {batches}',
+    fcrNone: 'Vipimo vya uzito havitoshi',
+    fcrVs: '{change} ikilinganishwa na kipindi kilichopita',
+    biomass: 'Makadirio ya uzito wa makundi wazi',
+    biomassHint: '{weighed} kati ya {total} wamepimwa siku 30 zilizopita',
+    biomassInfo:
+      'Takriban uzito wa makundi wazi kwa pamoja: wanyama walio hai katika kila kundi mara wastani wa uzito wake wa mwisho. Kundi lisilopimwa siku 30 zilizopita linahesabiwa kwa uzito wake wa zamani, au uzito ambao hatua yake ilianza nao, kwa hiyo ni makadirio; lisilo na uzito kabisa linaachwa. Pima makundi mara kwa mara ili iwe karibu na ukweli.',
+    comparedWith: 'Ikilinganishwa na {from} – {to}',
+  },
+  alerts: {
+    title: 'Yanayohitaji uangalizi',
+    none: 'Hakuna kinachohitaji uangalizi hapa.',
+    critical: '{count} hatari',
+    watch: '{count} ya kuangalia',
+    showAll: 'Onyesha yote {count}',
+    showLess: 'Onyesha machache',
+    open: 'Fungua',
+    conditions: 'Hali',
+    tabs: {
+      conditions: 'Hali',
+      mortality: 'Vifo',
+      feeding: 'Ulishaji',
+      stages: 'Hatua',
+      activities: 'Shughuli',
+    },
+    levels: {
+      watch: 'kuangalia',
+      critical: 'hatari',
+    },
+    outside: 'Nje ya kiwango cha {level}',
+    unmeasured: '{unit} hakijapimwa',
+    lastMeasured: 'Kimepimwa mara ya mwisho siku {days} zilizopita',
+    neverMeasured: 'Bado hakuna kipimo kilichochukuliwa',
+    abnormal:
+      'Vifo {abnormal} zaidi ya kiwango cha {pct}% na bado havijafutwa ({died} kati ya {opening} walikufa)',
+    noFeed: 'Hakuna chakula kilichorekodiwa kwa siku {days}',
+    neverFed: 'Hakuna chakula kilichorekodiwa tangu kilipoanza, siku {days} zilizopita',
+    overStage: 'Siku {over} zaidi ya siku {expected} zinazotarajiwa katika {stage}',
+    farm: 'Shamba: {name}',
+    activityLate: 'Imechelewa siku {days}, hufanywa kila siku {every}, mwisho {last}',
+    activityNever: 'Imechelewa siku {days}, hufanywa kila siku {every}, bado haijarekodiwa',
+  },
+  trends: {
+    fcr: 'FCR (chakula kwa kilo iliyoongezeka)',
+    deaths: 'Vifo',
+    feed: 'Gharama ya chakula',
+    readings: 'Vipimo nje ya kiwango',
+    output: 'Kiasi cha mavuno na mazao',
+    interval: 'Muda',
+    day: 'Kila siku',
+    week: 'Kila wiki',
+    month: 'Kila mwezi',
+    year: 'Kila mwaka',
+    none: 'Hakuna kitu katika kipindi hiki.',
+    weekOf: 'Wiki ya {date}',
+    watch: 'Angalia',
+    critical: 'Hatari',
+    harvestSeries: 'Vilivyovunwa',
+    produceSeries: 'Mazao yaliyokusanywa',
+    loadFailed: 'Chati hii haikuweza kupakiwa.',
+  },
+  occupancy: {
+    title: 'Vitengo vinavyotumika',
+    ofTotal: '{used} kati ya {total}',
+  },
+  activity: {
+    title: 'Rekodi za hivi karibuni',
+    none: 'Bado hakuna rekodi',
+    lines: 'Mistari {count}',
+    by: 'na {name}',
+  },
+  sections: {
+    now: 'Sasa hivi',
+    period: 'Katika kipindi kilichochaguliwa',
+  },
+  filters: {
+    from: 'Kuanzia',
+    to: 'Hadi',
+    farms: 'Mashamba',
+    allFarms: 'Mashamba yangu yote',
+    presets: {
+      today: 'Leo',
+      last7: 'Siku 7 zilizopita',
+      last30: 'Siku 30 zilizopita',
+      thisMonth: 'Mwezi huu',
+      thisYear: 'Mwaka huu',
+    },
+  },
+  empty: {
+    title: 'Bado hakuna shamba la kuonyesha',
+    text: 'Dashibodi huonyesha mashamba unayofanyia kazi. Unda shamba, au muombe msimamizi akuongeze kama mtumiaji wa shamba.',
+    action: 'Nenda kwenye Mashamba',
+    askAdmin: 'Bado wewe si mtumiaji wa shamba lolote. Muombe msimamizi akuongeze kwenye shamba.',
+  },
+  error: {
+    title: 'Dashibodi haikuweza kupakiwa',
+    retry: 'Jaribu tena',
+  },
+};
+
+export default dashboard;

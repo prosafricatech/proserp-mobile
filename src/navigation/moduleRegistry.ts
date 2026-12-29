@@ -11,7 +11,7 @@ export type MenuNode = {
   labelKey: MenuLabelKey;
   icon?: MenuIconKey;
   path?: string;
-  screen?: 'Dashboard' | 'Organizations';
+  screen?: 'Dashboard' | 'Organizations' | 'Invitations';
   children?: MenuNode[];
 };
 
@@ -92,11 +92,11 @@ export const MENU: MenuNode[] = [
     children: [
       leaf('salesShifts', 'salesShifts', '/fuelStations/salesShifts', 'fuelSalesShifts'),
       leaf('dippings', 'dippings', '/fuelStations/dippings', 'dippings'),
-      leaf('fuelReports', REPORTS, '/fuelStations/reports', 'projectReports'),
+      leaf('fuelReports', REPORTS, '/fuelStations/reports', 'fuelReports'),
       {
         id: 'fuelMasters',
         labelKey: MASTERS,
-        icon: 'masterSettings',
+        icon: 'fuelMasters',
         children: [
           leaf('stations', 'stations', '/fuelStations/stations', undefined),
           leaf('fuelPriceLists', 'priceLists', '/fuelStations/price_lists', undefined),
@@ -110,45 +110,58 @@ export const MENU: MenuNode[] = [
     labelKey: 'bioProduction',
     icon: 'bioProduction',
     children: [
-      leaf('bioDashboard', 'dashboard', '/bioProduction/dashboard', 'dashboard'),
+      leaf('bioDashboard', 'dashboard', '/bioProduction/dashboard', 'bioDashboard'),
       leaf('bioBatches', 'batches', '/bioProduction/batches', 'bioBatches'),
       {
         id: 'dailyRecords',
         labelKey: 'dailyRecords',
         icon: 'dailyRecords',
         children: [
-          leaf('feedingRound', 'feeding', '/bioProduction/rounds/feeding', undefined),
-          leaf('mortalityRound', 'mortality', '/bioProduction/rounds/mortality', undefined),
-          leaf('weightsRound', 'weightSamples', '/bioProduction/rounds/weights', undefined),
-          leaf('costsRound', 'costs', '/bioProduction/rounds/costs', undefined),
-          leaf('harvestRound', 'harvest', '/bioProduction/rounds/harvests', undefined),
-          leaf('produceRound', 'produce', '/bioProduction/rounds/produce', undefined),
+          leaf('feedingRound', 'feeding', '/bioProduction/rounds/feeding', 'feedingRound'),
+          leaf('mortalityRound', 'mortality', '/bioProduction/rounds/mortality', 'mortalityRound'),
+          leaf('weightsRound', 'weightSamples', '/bioProduction/rounds/weights', 'weightsRound'),
+          leaf('costsRound', 'costs', '/bioProduction/rounds/costs', 'costsRound'),
+          leaf('harvestRound', 'harvest', '/bioProduction/rounds/harvests', 'harvestRound'),
+          leaf('produceRound', 'produce', '/bioProduction/rounds/produce', 'produceRound'),
           leaf(
             'measurementsRound',
             'measurements',
             '/bioProduction/rounds/measurements',
-            undefined
+            'measurementsRound'
+          ),
+          leaf(
+            'activitiesRound',
+            'activities',
+            '/bioProduction/rounds/activities',
+            'activitiesRound'
           ),
         ],
       },
+      leaf('bioReports', REPORTS, '/bioProduction/reports', 'bioReports'),
       {
         id: 'bioMasters',
         labelKey: MASTERS,
         icon: 'masterSettings',
         children: [
-          leaf('farms', 'farms', '/bioProduction/farms', undefined),
-          leaf('productionUnits', 'productionUnits', '/bioProduction/productionUnits', undefined),
+          leaf('farms', 'farms', '/bioProduction/farms', 'farms'),
+          leaf('unitGroups', 'unitGroups', '/bioProduction/unitGroups', 'unitGroups'),
+          leaf(
+            'productionUnits',
+            'productionUnits',
+            '/bioProduction/productionUnits',
+            'productionUnits'
+          ),
           leaf(
             'speciesTemplates',
             'speciesTemplates',
             '/bioProduction/speciesTemplates',
-            undefined
+            'speciesTemplates'
           ),
           leaf(
             'measurementParameters',
             'measurementParameters',
             '/bioProduction/measurementParameters',
-            undefined
+            'measurementParameters'
           ),
         ],
       },
@@ -159,12 +172,12 @@ export const MENU: MenuNode[] = [
     labelKey: 'manufacturing',
     icon: 'manufacturing',
     children: [
-      leaf('productionBatches', 'productionBatches', '/manufacturing/batches', 'requisitions'),
-      leaf('manufacturingReports', REPORTS, '/manufacturing/reports', 'projectReports'),
+      leaf('productionBatches', 'productionBatches', '/manufacturing/batches', 'productionBatches'),
+      leaf('manufacturingReports', REPORTS, '/manufacturing/reports', 'manufacturingReports'),
       {
         id: 'manufacturingMasters',
         labelKey: MASTERS,
-        icon: 'masterSettings',
+        icon: 'manufacturingMasters',
         children: [leaf('boms', 'boms', '/manufacturing/boms')],
       },
     ],
@@ -393,7 +406,13 @@ export const MENU: MenuNode[] = [
         path: '/organizations',
         screen: 'Organizations',
       },
-      leaf('invitations', 'invitations', '/invitations', 'invitations'),
+      {
+        id: 'invitations',
+        labelKey: 'invitations',
+        icon: 'invitations',
+        path: '/invitations',
+        screen: 'Invitations',
+      },
     ],
   },
 ];

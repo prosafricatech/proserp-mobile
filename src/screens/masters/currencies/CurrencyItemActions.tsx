@@ -8,6 +8,7 @@ import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import { PERMISSIONS as P } from '../../../constants/permissions';
 import { dictionary } from '../../../i18n';
 import CurrencyExchangeRates from './CurrencyExchangeRates';
+import { currencyKeys } from './currencyQueries';
 
 type Props = { currency: Currency };
 export default function CurrencyItemActions({ currency }: Props) {
@@ -25,7 +26,7 @@ export default function CurrencyItemActions({ currency }: Props) {
     mutationFn: () => currenciesApi.remove(currency.id),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['masters', authOrganization?.organization.id, 'currencies'],
+        queryKey: currencyKeys.all(authOrganization?.organization.id),
       });
       setConfirmDelete(false);
       setNotice(common.deleted);

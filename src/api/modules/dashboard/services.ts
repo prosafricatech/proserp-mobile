@@ -1,4 +1,5 @@
 import { api } from '../../client';
+import type { DippingReportStation } from '../fuelStations/types';
 
 // Every endpoint behind live-repo's dashboard (src/components/dashboard/**), called directly
 // instead of through the Next BFF routes. Params mirror what web sends; axios serialises
@@ -64,23 +65,8 @@ export type HrDashboard = {
   }[];
 };
 
-export type DippingStation = {
-  id: number;
-  name: string;
-  report_data: {
-    as_at: string;
-    readings: {
-      id: number;
-      name: string;
-      tanks: {
-        tank: string;
-        reading: number;
-        calculated_stock?: number;
-        deviation?: number;
-      }[];
-    }[];
-  }[];
-};
+// The dipping report's station, shared with the Fuel Stations reports.
+export type DippingStation = DippingReportStation;
 
 export type ProductSale = {
   name: string;

@@ -5,10 +5,11 @@ import ProsRqList from '../../../components/list/ProsRqList';
 import { dictionary } from '../../../i18n';
 import StakeholderActionTail from './StakeholderActionTail';
 import StakeholderListItem from './StakeholderListItem';
+import { stakeholderKeys } from './stakeholderQueries';
 
 export function Stakeholders() {
   const { authOrganization } = useAuth();
-  const queryKey = ['masters', authOrganization?.organization.id, 'stakeholders'];
+  const queryKey = stakeholderKeys.all(authOrganization?.organization.id);
   return (
     <ProsRqList<Stakeholder, Record<string, never>>
       title={dictionary.masters.stakeholders.title}
